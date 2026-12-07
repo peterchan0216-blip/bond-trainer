@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Bond Markets — Fabozzi 手機刷題與 AI 家教</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #1d4ed8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #162032;
+      --border: #263449;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #93c5fd;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    .option-btn {
+      transition: border-color 150ms ease, background-color 150ms ease, transform 100ms ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.995);
+    }
+    .fade-in {
+      animation: fadeIn 180ms ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-5 space-y-4 sm:space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+              Fabozzi 獨立版
+            </span>
+            <span class="text-xs text-[var(--muted-foreground)] font-mono">
+              Bond Markets, Analysis, and Strategies
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">
+            債券市場 MC 無限練習 ＋ AI 錯題家教
+          </h1>
+        </div>
+
+        <!-- Top Utility Controls (Mobile Menu, AI Settings, Theme Toggle) -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-toggle-sidebar" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">
+            ☰ 章節與模式
+          </button>
+          <button id="btn-ai-settings" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[var(--foreground)] flex items-center gap-1.5 cursor-pointer">
+            <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-[var(--muted-foreground)]"></span>
+            <span id="ai-status-label">⚙️ AI 設定（離線）</span>
+          </button>
+          <button id="btn-theme" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer" title="切換深色／淺色主題">
+            🌗 主題
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Stats -->
+      <div class="grid grid-cols-4 gap-2 sm:gap-3 pt-2 border-t border-[var(--border)]">
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">已作答</div>
+          <div id="stat-total" class="text-base sm:text-lg font-bold font-mono tabular-nums">0</div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">正確率</div>
+          <div id="stat-acc" class="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--success)]">—</div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">連對</div>
+          <div id="stat-streak" class="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--warning)]">0</div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">待消滅錯題</div>
+          <div id="stat-wrong" class="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--error)]">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout: On mobile Quiz is first; on desktop Sidebar left + Quiz right -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Sidebar: Collapsible on Mobile, Always Visible on Desktop -->
+      <aside id="sidebar-panel" class="hidden lg:block lg:col-span-4 space-y-4">
+
+        <!-- Practice Mode Card -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">出題模式</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">快捷鍵 1-4 / H / Enter</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2" id="mode-buttons">
+            <button data-mode="endless" class="mode-btn text-left px-3 py-2.5 rounded-lg border text-xs font-medium flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="font-semibold text-sm">♾️ 無限綜合刷題（推薦）</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">觀念題庫 ＋ 隨機計算題，自動加權弱項操練</div>
+              </div>
+            </button>
+            <button data-mode="curated" class="mode-btn text-left px-3 py-2.5 rounded-lg border text-xs font-medium flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="font-semibold text-sm">📚 精選章節題庫（24 題）</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">按章節系統性打通 Ch.1 至進階策略</div>
+              </div>
+            </button>
+            <button data-mode="calc" class="mode-btn text-left px-3 py-2.5 rounded-lg border text-xs font-medium flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="font-semibold text-sm">🧮 無限計算題特訓</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">隨機生成新數字（定價、Duration、Forward、OAS）</div>
+              </div>
+            </button>
+            <button data-mode="wrong" class="mode-btn text-left px-3 py-2.5 rounded-lg border text-xs font-medium flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="font-semibold text-sm">🎯 錯題本強化操練</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">每道錯題須「連對 2 次」才會移出錯題本</div>
+              </div>
+              <span id="wrong-badge" class="px-2 py-0.5 rounded-full text-xs font-mono bg-[var(--secondary)] text-[var(--secondary-foreground)]">0</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Chapter Filter & Mastery -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">章節篩選與熟練度</h2>
+            <button id="btn-reset" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] underline cursor-pointer">
+              重置紀錄
+            </button>
+          </div>
+          <div id="chapter-list" class="space-y-2"></div>
+        </section>
+
+        <!-- Display Options -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-semibold">顯示設定</h2>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span>題目同時顯示英文關鍵術語</span>
+            <input id="toggle-en-terms" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span>作答後自動展開英文原文解析</span>
+            <input id="toggle-en-passage" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+        </section>
+
+        <!-- Progress Save & Sync -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">💾 進度存檔與同步</h2>
+            <span id="storage-badge" class="text-xs font-mono text-[var(--muted-foreground)]">檢查中…</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            上線網址後會自動記憶進度；亦可匯出進度碼，在手機與電腦之間互相還原。
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-export-progress" type="button" class="px-2.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
+              📤 匯出進度碼
+            </button>
+            <button id="btn-import-progress" type="button" class="px-2.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
+              📥 貼上還原
+            </button>
+          </div>
+          <div id="sync-box" class="hidden space-y-2 pt-1">
+            <textarea id="sync-textarea" rows="3" placeholder="在此貼上進度碼，然後按「確認還原」" class="w-full p-2 rounded-md text-xs font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <span id="sync-status" class="text-xs text-[var(--muted-foreground)]"></span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-confirm-import" type="button" class="hidden px-3 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">確認還原</button>
+                <button id="btn-close-sync" type="button" class="px-2 py-1 rounded-md text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- Main Panel: Active Question & Explanations -->
+      <main class="lg:col-span-8 space-y-4">
+
+        <!-- Empty State (for empty wrong-answer book) -->
+        <div id="empty-state" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-3">
+          <div class="text-3xl">🎉</div>
+          <h3 class="text-base font-bold">目前錯題本是空的！</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">你還沒有任何待消滅錯題，或已全部連對 2 次通過！</p>
+          <button id="btn-back-endless" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+            回到無限綜合刷題
+          </button>
+        </div>
+
+        <!-- Quiz Card -->
+        <section id="quiz-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4 sm:space-y-5 fade-in">
+
+          <!-- Top Metadata Bar -->
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-[var(--border)] pb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="q-chapter-tag" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                Ch. 1
+              </span>
+              <span id="q-type-tag" class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">
+                觀念題
+              </span>
+              <span id="q-difficulty-tag" class="text-xs text-[var(--muted-foreground)] font-mono">
+                基礎
+              </span>
+              <span id="q-wrong-status" class="hidden px-2 py-0.5 rounded-md text-xs font-semibold border"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="q-counter" class="text-xs font-mono text-[var(--muted-foreground)]">#1</span>
+              <button id="btn-skip" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                換一題 ↻
+              </button>
+            </div>
+          </div>
+
+          <!-- Question Stem -->
+          <div class="space-y-2.5">
+            <h2 id="q-stem" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
+            <div id="q-en-terms" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Options A / B / C / D -->
+          <div id="options-container" class="space-y-2.5"></div>
+
+          <!-- Hint Box -->
+          <div id="hint-box" class="hidden p-3.5 rounded-lg border bg-[var(--content)] text-xs sm:text-sm leading-relaxed space-y-1 fade-in" style="border-color: var(--warning);">
+            <div class="font-bold text-[var(--warning)]">💡 思考提示（Hint）</div>
+            <div id="hint-text" class="text-[var(--foreground)]"></div>
+          </div>
+
+          <!-- Pre-Answer Safety Net -->
+          <div id="pre-answer-help" class="flex items-center justify-between gap-2 flex-wrap pt-1">
+            <button id="btn-show-hint" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] hover:border-[var(--warning)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              💡 睇提示 (H)
+            </button>
+            <button id="btn-dont-know" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] hover:border-[var(--error)] text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">
+              🏳️ 真係唔識，直接教我
+            </button>
+          </div>
+
+          <!-- Result Banner + Action Buttons -->
+          <div id="result-bar" class="hidden pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[var(--border)]">
+            <div id="result-message" class="text-sm font-semibold flex items-center gap-2"></div>
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button id="btn-open-tutor" class="hidden px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer">
+                💬 問 AI 家教
+              </button>
+              <button id="btn-drill-similar" class="hidden px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--warning)] text-[var(--warning)] hover:opacity-90 cursor-pointer">
+                🔁 同觀念立刻再練一題
+              </button>
+              <button id="btn-next" class="px-5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+                下一題 →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Detailed Explanation Panel -->
+        <section id="explanation-panel" class="hidden space-y-4 fade-in">
+
+          <!-- 0. Wrong-Answer Deep Dive + Instant Mini-Drill -->
+          <div id="wrong-deep-dive" class="hidden bg-[var(--card)] border-2 rounded-xl p-4 sm:p-5 space-y-4 fade-in" style="border-color: var(--error);">
+            <div class="flex items-center justify-between flex-wrap gap-2 border-b border-[var(--border)] pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-xs font-bold" style="background-color: var(--error); color: var(--primary-foreground);">
+                  錯題急救包
+                </span>
+                <h3 class="text-sm font-bold">深度觀念拆解 ＋ 即刻驗收操練</h3>
+              </div>
+              <span class="text-xs text-[var(--muted-foreground)]">已收錄錯題本（需連對 2 次移出）</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3.5 space-y-1.5">
+                <div class="text-xs font-bold text-[var(--warning)]">💡 白話直覺與記憶口訣</div>
+                <p id="dd-intuition" class="text-xs sm:text-sm leading-relaxed"></p>
+              </div>
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3.5 space-y-1.5">
+                <div class="text-xs font-bold text-[var(--link)]">🏦 市場實務怎麼用？</div>
+                <p id="dd-realworld" class="text-xs sm:text-sm leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div id="mini-drill-box" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-xs font-bold text-[var(--primary)]">⚡ 即刻操練：立刻測試你懂了沒？</div>
+                <span id="mini-drill-status" class="text-xs font-mono text-[var(--muted-foreground)]">未作答</span>
+              </div>
+              <p id="mini-drill-q" class="text-sm font-medium leading-relaxed"></p>
+              <div id="mini-drill-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div id="mini-drill-feedback" class="hidden text-xs leading-relaxed p-2.5 rounded-lg border"></div>
+            </div>
+          </div>
+
+          <!-- 0.5 Visual Concept Diagram -->
+          <div id="visual-diagram-card" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2 border-b border-[var(--border)] pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                  📊 圖解直覺
+                </span>
+                <h3 id="diagram-title" class="text-sm font-bold">觀念視覺化圖表</h3>
+              </div>
+              <span id="diagram-subtitle" class="text-xs text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="diagram-svg-wrap" class="w-full overflow-x-auto bg-[var(--content)] border border-[var(--border)] rounded-lg p-3"></div>
+            <p id="diagram-caption" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+          </div>
+
+          <!-- 1. Option-by-Option Chinese Breakdown -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5 gap-2 flex-wrap">
+              <h3 class="text-sm font-bold">逐項解析（為什麼對？為什麼錯？）</h3>
+              <span id="exp-formula-badge" class="hidden text-xs font-mono px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--code-foreground)]"></span>
+            </div>
+            <div id="option-explanations" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 2. Original English Textbook Explanation -->
+          <div id="en-passage-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2 border-b border-[var(--border)] pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                  Original English
+                </span>
+                <h3 class="text-sm font-bold">原文觀念與教材精讀</h3>
+              </div>
+              <span id="en-ref" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+            </div>
+
+            <blockquote id="en-text" class="text-sm leading-relaxed pl-3.5 border-l-2 border-[var(--primary)] text-[var(--foreground)]"></blockquote>
+
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-1.5">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">核心術語對照（Key Terms）</div>
+              <div id="en-glossary" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- 3. Interactive Q&A Tutor Chat Box (Supports REAL Gemini AI + Offline Fallback) -->
+          <div id="tutor-chat-card" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5 fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2 border-b border-[var(--border)] pb-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="tutor-mode-badge" class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+                  💬 錯題 AI 提問
+                </span>
+                <h3 class="text-sm font-bold">有唔明直接問（支援 Gemini 真 AI）</h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-tutor-config" type="button" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                  🔑 設定 API Key
+                </button>
+                <button id="btn-copy-prompt" type="button" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                  📋 複製題目
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick-Ask Suggestion Pills -->
+            <div class="flex flex-wrap gap-1.5" id="quick-ask-pills">
+              <button data-ask="用更白話的生活比喻再解釋一次這題" class="quick-ask-btn px-2.5 py-1 rounded-full text-xs border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
+                💡 白話比喻
+              </button>
+              <button data-ask="為什麼我剛剛選的選項是錯的？" class="quick-ask-btn px-2.5 py-1 rounded-full text-xs border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
+                ❌ 錯在哪？
+              </button>
+              <button data-ask="請整理這題的公式、計算步驟和記憶口訣" class="quick-ask-btn px-2.5 py-1 rounded-full text-xs border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
+                📐 公式與口訣
+              </button>
+              <button data-ask="請再出 1 題類似的迷你練習題考考我（不要先給答案）" class="quick-ask-btn px-2.5 py-1 rounded-full text-xs border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
+                🎯 再出一題考我
+              </button>
+            </div>
+
+            <!-- Chat Transcript -->
+            <div id="tutor-messages" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+
+            <!-- Chat Input Form -->
+            <form id="tutor-form" class="flex items-center gap-2 pt-1">
+              <input
+                id="tutor-input"
+                type="text"
+                placeholder="輸入任何疑問（設定 Gemini Key 後可自由問答）"
+                class="flex-1 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+              />
+              <button
+                id="btn-tutor-send"
+                type="submit"
+                class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0 disabled:opacity-50"
+              >
+                發問
+              </button>
+            </form>
+
+            <!-- Fallback Copy Box -->
+            <div id="copy-box" class="hidden bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-2 fade-in">
+              <div class="flex items-center justify-between gap-2">
+                <span id="copy-status" class="text-xs font-semibold text-[var(--success)]"></span>
+                <button id="btn-close-copy" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">關閉 ✕</button>
+              </div>
+              <textarea id="copy-textarea" rows="5" readonly class="w-full p-2.5 rounded-md text-xs font-mono bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></textarea>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Gemini AI Settings Modal -->
+  <div id="ai-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl fade-in">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="text-base font-bold">⚙️ Gemini 真 AI 家教設定</h3>
+        <button id="btn-close-modal" class="text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        填入免費的 <strong>Gemini API Key</strong> 後，錯題對話框就會升級為真實 AI 家教，可以無限追問、要求舉例或現場加考延伸題。你的 Key <strong>只會儲存在本機瀏覽器</strong>，不會傳給任何第三方。
+      </p>
+
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="input-api-key" class="text-xs font-semibold">Gemini API Key</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-xs text-[var(--link)] underline">
+              免費申請 Key →
+            </a>
+          </div>
+          <input id="input-api-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="select-model" class="text-xs font-semibold">AI 模型</label>
+            <select id="select-model" class="w-full px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash（推薦）</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro（深度推理）</option>
+              <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="select-lang" class="text-xs font-semibold">家教講解風格</label>
+            <select id="select-lang" class="w-full px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="cantonese">廣東話口語（親切易明）</option>
+              <option value="zh-tw">繁體中文（書面清晰）</option>
+              <option value="en">English (Textbook Style)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+        <button id="btn-clear-key" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] text-[var(--error)] hover:border-[var(--error)] cursor-pointer">
+          清除 Key
+        </button>
+        <button id="btn-save-key" type="button" class="px-5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+          儲存設定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CHAPTER METADATA
+    // =========================================================================
+    const CHAPTERS = [
+      { id: 'all', label: '全部章節（全書綜合）', short: 'All' },
+      { id: 'ch1', label: 'Ch. 1 債券特性與核心風險', short: 'Ch. 1' },
+      { id: 'ch2', label: 'Ch. 2 債券定價與應計利息', short: 'Ch. 2' },
+      { id: 'ch3', label: 'Ch. 3 殖利率衡量（YTM/YTC）', short: 'Ch. 3' },
+      { id: 'ch4', label: 'Ch. 4 存續期間與凸性', short: 'Ch. 4' },
+      { id: 'ch5', label: 'Ch. 5 利率期限結構與利差', short: 'Ch. 5' },
+      { id: 'ch6', label: 'Ch. 6+ MBS、OAS 與組合策略', short: 'Ch. 6+' },
+    ];
+
+    // =========================================================================
+    // 2. CURATED QUESTION BANK (24 Deep Fabozzi Questions)
+    // =========================================================================
+    const CURATED_QUESTIONS = [
+      {
+        id: 'c1-1', chapter: 'ch1', type: '觀念題', difficulty: '基礎',
+        stem: '兩支不可贖回（Non-callable）、信用評等與到期日皆為 10 年、且目前殖利率相同的債券：債券 A 票面利率 8%，債券 B 票面利率 2%。當市場利率下跌時，下列敘述何者正確？',
+        terms: ['Interest Rate Risk', 'Reinvestment Risk', 'Coupon Rate'],
+        options: [
+          '債券 A 的再投資風險（Reinvestment Risk）較高，債券 B 的價格上漲幅度較大',
+          '債券 B 的再投資風險較高，因為它的票息太低了',
+          '債券 A 的價格上漲幅度較大，因為它發放的現金較多',
+          '兩支債券的價格波動與再投資風險完全相同，因為到期日都是 10 年'
+        ],
+        answer: 0,
+        optionExp: [
+          '正確！票面利率越高（債券 A），中途領到的票息越多，利率下跌時必須用較低利率再投資，故再投資風險高；票面利率越低（債券 B），現金流集中在到期本金，對利率變動敏感度更高，利率下跌時價格漲幅更大。',
+          '錯誤。再投資風險是指「領到的中途票息被迫以較低利率再投資」的風險，債券 B 票息少，反而再投資風險較低（零息債券則為 0）。',
+          '錯誤。高票息債券早期就收回較多現金，折現年期較短，對利率變動的百分比敏感度反而較低。',
+          '錯誤。即使到期日相同，票面利率不同會大幅改變現金流的時間權重，進而同時影響利率風險與再投資風險。'
+        ],
+        deepDive: '想像「收錢的時間點」：低票息債券就像 10 年後才一次領大獎，錢卡在遠方，利率一變折現就劇烈晃動（利率風險大），但中途沒領什麼錢所以不怕沒地方放（再投資風險小）。口訣：「高息怕降息再投資，低息怕升息跌更慘」。',
+        realWorld: '基金經理若賭央行大幅降息想賺資本利得，會刻意買進低票息或零息長天期公債（STRIPS）來放大漲幅。',
+        miniDrill: {
+          q: '【馬上驗收】若有一支 10 年期「零息債券（0% Coupon）」持有到期，它的再投資風險與利率風險分別如何？',
+          opts: ['再投資風險為 0，但利率風險在同年期債券中最高', '再投資風險最高，但利率風險為 0'],
+          answer: 0,
+          exp: '沒錯！零息債中途完全沒有票息要再投資（再投資風險 = 0），但所有現金流都在第 10 年底才收到，因此對利率變動最敏感！'
+        },
+        enRef: 'Fabozzi, Ch. 1 — Risks Associated with Investing in Bonds',
+        enText: 'Holding maturity and yield constant, a bond with a lower coupon rate exhibits greater price volatility (interest rate risk) because a larger proportion of its total cash flows is received further in the future at maturity. Conversely, a higher-coupon bond exposes the investor to greater reinvestment risk: when market interest rates decline, the larger interim coupon payments must be reinvested at lower prevailing rates. Thus, interest rate risk and reinvestment risk work in opposite directions.',
+        glossary: [
+          ['Interest Rate Risk', '利率風險（債券價格隨利率反方向變動的風險）'],
+          ['Reinvestment Risk', '再投資風險（中途票息被迫以較低利率再投資的風險）'],
+          ['Zero-Coupon Bond', '零息債券（持有到期無再投資風險，但利率風險最高）'],
+          ['Cash Flow Timing', '現金流時間分布（決定價格敏感度的核心）']
+        ]
+      },
+      {
+        id: 'c1-2', chapter: 'ch1', type: '觀念題', difficulty: '基礎',
+        stem: '關於「可贖回債券（Callable Bond）」的內含選擇權與贖回風險（Call Risk），下列何者正確？',
+        terms: ['Callable Bond', 'Embedded Option', 'Price Compression'],
+        options: [
+          '提前贖回權由投資人持有，當市場利率上升時投資人會行使權利',
+          '提前贖回權由發行人持有，當市場利率大幅下降時發行人傾向提前買回，導致投資人面臨價格上漲受限與再投資風險',
+          '可贖回債券因為具有彈性，其殖利率通常會低於條件相同的不可贖回債券',
+          '當市場利率大幅上升時，可贖回債券的價格表現會遠優於不可贖回債券'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。由投資人持有提前賣回權利的叫做「可賣回債券（Putable Bond）」，而非 Callable Bond。',
+          '正確！發行人擁有 Call Option。當市場利率大幅低於票面利率時，發行人會贖回舊債、改發低利率新債；投資人不僅無法享有債價大幅上漲（Price Compression），拿回的本金還被迫在低利率環境再投資。',
+          '錯誤。因為贖回權對發行人有利、對投資人不利，投資人會要求「更高」的殖利率（較低的買價）作為補償。',
+          '錯誤。利率大幅上升時，發行人不會行使贖回權，此時可贖回債券的價格下跌幅度與不可贖回債券幾乎相同，並沒有特別保護。'
+        ],
+        deepDive: '把 Callable Bond 想成「你借錢給公司，但公司有權隨時提前還錢」。如果你背 7% 房貸，現在市場降息到 4%，你當然會轉貸把舊貸還掉！對債權人（投資人）來說，這代表「好康被沒收、漲價有天花板（Call Price）、拿回錢時市場利率又很低」。',
+        realWorld: '美國高收益債（High-Yield Corporate Bonds）絕大多數都是可贖回債，投資人看報價時必須看 YTW（最差殖利率）而非單看 YTM。',
+        miniDrill: {
+          q: '【馬上驗收】若市場利率「大幅飆升」遠高於票面利率，發行人會行使 Callable Bond 的提前贖回權嗎？',
+          opts: ['不會，發行人樂得繼續付原本便宜的舊利息', '會，發行人會立刻把債券買回'],
+          answer: 0,
+          exp: '答對！利率飆升時，發行人原本鎖定的低票息超划算，絕不會笨到贖回舊債去借更貴的新債。'
+        },
+        enRef: 'Fabozzi, Ch. 1 — Embedded Options & Call Risk',
+        enText: 'A call provision grants the issuer the right to retire the debt prior to its stated maturity date. Issuers typically exercise this option when prevailing market interest rates fall significantly below the bond’s coupon rate, allowing them to refinance at a lower cost. For the bondholder, call risk creates three disadvantages: an uncertain cash flow pattern, heightened reinvestment risk precisely when rates are low, and price compression (capped capital appreciation) because the bond’s price will rarely rise far above its call price.',
+        glossary: [
+          ['Callable Bond', '可贖回債券（發行人有權提前買回）'],
+          ['Price Compression', '價格壓縮（利率下降時債價被贖回價封頂）'],
+          ['Call Protection / Deferment', '贖回保護期（發行初期不得贖回的期間）'],
+          ['Refinancing', '再融資（發行人借新還舊以降低利息成本）']
+        ]
+      },
+      {
+        id: 'c1-3', chapter: 'ch1', type: '觀念題', difficulty: '中階',
+        stem: '假設三支債券的發行人、到期日與票面利率完全相同：甲為一般不可贖回債（Option-free）、乙為可贖回債（Callable）、丙為可賣回債（Putable）。在正常市場下，三者的「殖利率（Yield）」由高到低排序應為？',
+        terms: ['Option-Free Bond', 'Callable Bond', 'Putable Bond'],
+        options: [
+          '丙（Putable） > 甲（Option-free） > 乙（Callable）',
+          '乙（Callable） > 甲（Option-free） > 丙（Putable）',
+          '甲（Option-free） > 乙（Callable） > 丙（Putable）',
+          '乙（Callable） > 丙（Putable） > 甲（Option-free）'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。這是「價格」由高到低的順序，不是「殖利率」順序！價格與殖利率呈反向關係。',
+          '正確！Callable 對投資人不利 → 價格最低、要求殖利率最高；Putable 給予投資人「利率上升時按面額賣回」的保護 → 價格最高、要求殖利率最低；Option-free 居於中間。',
+          '錯誤。一般債券沒有把選擇權送給發行人，殖利率不會高於可贖回債券。',
+          '錯誤。Putable 債券對投資人有利，投資人願意出較高價格買進，因此殖利率應低於一般債券。'
+        ],
+        deepDive: '記住兩步法，永遠不會搞反：①先判斷「對投資人好不好」→ Putable 最好（價格最貴）、Callable 最差（價格最便宜）。②再用「價格與殖利率反向」翻轉過來 → 殖利率：Callable > Option-free > Putable！',
+        realWorld: '債券公式：P_callable = P_straight − Call Value；P_putable = P_straight + Put Value。做相對價值套利時全靠這個拆解。',
+        miniDrill: {
+          q: '【馬上驗收】同一發行人、同到期日與票息下，哪一支債券的「市場交易價格（Price）」會最高？',
+          opts: ['可賣回債券（Putable Bond）', '可贖回債券（Callable Bond）'],
+          answer: 0,
+          exp: '完全正確！Putable 附贈了「保護傘」給投資人，投資人願意出最高價買它（相對地殖利率最低）。'
+        },
+        enRef: 'Fabozzi, Ch. 1 — Provisions for Paying Off Bonds & Embedded Options',
+        enText: 'The value of a bond with an embedded option equals the value of an otherwise identical option-free bond adjusted for the value of the embedded option. Because a call option favors the issuer, a callable bond trades at a lower price—and therefore offers a higher yield—than an option-free bond. Conversely, a put provision benefits the investor by allowing the bond to be sold back to the issuer at par when rates rise; thus, a putable bond commands a higher price and a lower yield than an option-free bond.',
+        glossary: [
+          ['Putable Bond', '可賣回債券（投資人有權提前按面額賣回給發行人）'],
+          ['Option-Free Bond', '無內含選擇權債券（基準債券）'],
+          ['Price-Yield Inverse Relationship', '價格與殖利率的反向關係']
+        ]
+      },
+      {
+        id: 'c1-4', chapter: 'ch1', type: '觀念題', difficulty: '中階',
+        stem: '關於「浮動利率債券（Floating-Rate Security, FRN）」的票面利率重設公式與特性，下列何者正確？',
+        terms: ['Floating-Rate Security', 'Reference Rate', 'Quoted Margin', 'Cap & Floor'],
+        options: [
+          '票面利率 = 基準利率（Reference Rate）＋ 報價利差（Quoted Margin）；若附帶利率上限（Cap），對投資人不利',
+          '浮動利率債券的價格永遠精準等於面額 100，完全沒有任何信用風險或價格波動',
+          '若浮動利率債券附帶利率下限（Floor），代表對發行人有利、對投資人不利',
+          '當市場基準利率上升時，浮動利率債券的價格會像長天期固定利率債券一樣暴跌'
+        ],
+        answer: 0,
+        optionExp: [
+          '正確！FRN 的票息會隨基準利率（如 SOFR）定期重設並加上 Quoted Margin。Cap（上限）限制了票息最高只能升到多少，保護發行人而不利於投資人。',
+          '錯誤。即使在重設日，若發行人的信用利差（Required Margin）擴大，或是基準利率觸及 Cap，債券價格仍會偏離面額。',
+          '錯誤。Floor（下限）保證票息不會跌破某個水準，這保護了「投資人」的利息收入，對投資人有利。',
+          '錯誤。由於票息會隨市場利率同步向上重設，浮動利率債券的利率風險遠低於固定利率債券（價格波動極小）。'
+        ],
+        deepDive: '把 Cap 想成「薪水天花板」（限制老闆最多付你多少 → 保護發行人），把 Floor 想成「最低保障薪資」（保證你最少領多少 → 保護投資人）。至於價格為何仍會波動？因為公司可能變危險（信用利差擴大），單靠基準利率重設救不了信用惡化！',
+        realWorld: '在聯準會快速升息週期，機構法人會大量轉進浮動利率債（FRN）或銀行貸款（Leveraged Loans），因為其利率 Duration 幾乎趨近於 0。',
+        miniDrill: {
+          q: '【馬上驗收】若市場基準利率沒變，但發行浮動利率債的公司突然財務惡化（市場要求的信用利差擴大），這支浮動利率債的價格會？',
+          opts: ['下跌（低於面額），因為合約固定的 Quoted Margin 已不足以補償更高的信用風險', '維持在 100 不變，因為它是浮動利率債'],
+          answer: 0,
+          exp: '答對！FRN 只能免疫基準利率變動，無法免疫發行人信用惡化（Credit Spread Widening）。'
+        },
+        enRef: 'Fabozzi, Ch. 1 — Floating-Rate Securities',
+        enText: 'The coupon rate of a floating-rate security resets periodically according to a formula equal to a reference rate (such as SOFR) plus a quoted margin. A cap places a maximum limit on the coupon rate and therefore protects the issuer while disadvantaging the investor. Conversely, a floor establishes a minimum coupon rate, benefiting the investor. Even without caps, a floater’s price can deviate from par between reset dates or whenever the issuer’s credit quality—and thus the market’s required margin—changes.',
+        glossary: [
+          ['Reference Rate', '基準利率（如 SOFR、國庫券利率）'],
+          ['Quoted Margin', '報價利差（合約固定加碼的基點）'],
+          ['Cap / Floor', '利率上限（保護發行人）／ 利率下限（保護投資人）'],
+          ['Inverse Floater', '反浮動利率債券（基準利率上升時票息反而下降）']
+        ]
+      },
+      {
+        id: 'c2-1', chapter: 'ch2', type: '觀念題', difficulty: '基礎',
+        stem: '當一支固定利率債券在市場上以「折價（Discount，價格低於面額）」交易時，其票面利率（Coupon Rate）與市場要求殖利率（Required Yield / YTM）的關係必然是？',
+        terms: ['Discount Bond', 'Par Value', 'Required Yield'],
+        options: [
+          '票面利率 > 市場要求殖利率',
+          '票面利率 = 市場要求殖利率',
+          '票面利率 < 市場要求殖利率',
+          '無法判斷，必須先知道剩餘到期年限'
+        ],
+        answer: 2,
+        optionExp: [
+          '錯誤。當票面利率 > 市場要求殖利率時，債券給的利息比市場行情大方，投資人願意加價搶購，會呈現「溢價（Premium）」。',
+          '錯誤。兩者相等時，債券價格恰好等於面額（Trading at Par）。',
+          '正確！因為這支債券承諾的票面利率低於市場要求報酬率，所以必須用「低於面額的折價」賣出，讓投資人透過到期拿回面額的資本利得補齊報酬。',
+          '錯誤。不論到期日是 1 年還是 30 年，只要 Coupon Rate < Required Yield，債券必然折價交易（到期日只影響折價幅度）。'
+        ],
+        deepDive: '想像你手上有一張每年只給 3% 利息的舊債，但現在銀行定存都給 5% 了。別人憑什麼花 100 元買你這張 3% 的舊債？你只好打折賣（例如 92 元），讓買家到期拿回 100 元賺 8 元價差，湊足 5% 報酬。口訣：「給得比市場小氣，就得打折賣」。',
+        realWorld: '2022–2023 年大幅升息後，2020 年發行的大量 1%~2% 低息公債在次級市場全數變成深度折價債（Deep Discount Bonds，報價跌至 70~85）。',
+        miniDrill: {
+          q: '【馬上驗收】若一支債券的票面利率是 7%，而目前市場要求殖利率只有 4.5%，這支債券應該呈現？',
+          opts: ['溢價交易（價格 > 100）', '折價交易（價格 < 100）'],
+          answer: 0,
+          exp: '沒錯！它給 7% 比市場行情 4.5% 大方太多，大家搶著買，價格一定高於面額 100（溢價）。'
+        },
+        enRef: 'Fabozzi, Ch. 2 — Pricing of Bonds: Coupon Rate, Required Yield, and Price',
+        enText: 'A fundamental property of option-free fixed-rate bonds is the relationship between coupon rate, required yield, and price. When the coupon rate equals the required yield, the bond sells at par value. When the coupon rate is less than the required yield, the bond sells at a discount (below par) so that the capital appreciation over its remaining life compensates the investor for the below-market coupon. Conversely, when the coupon rate exceeds the required yield, the bond trades at a premium (above par).',
+        glossary: [
+          ['Trading at a Discount', '折價交易（Price < Par，Coupon < YTM）'],
+          ['Trading at a Premium', '溢價交易（Price > Par，Coupon > YTM）'],
+          ['Trading at Par', '平價交易（Price = Par，Coupon = YTM）']
+        ]
+      },
+      {
+        id: 'c2-2', chapter: 'ch2', type: '觀念題', difficulty: '基礎',
+        stem: '假設市場殖利率保持完全不變，隨著時間一天天過去、越來越接近到期日（Maturity），一支「溢價債券（Premium Bond）」與一支「折價債券（Discount Bond）」的價格將如何變化？',
+        terms: ['Pull-to-Par Effect', 'Constant Yield Price Trajectory'],
+        options: [
+          '兩者價格都保持完全不變，因為市場利率沒變',
+          '溢價債券價格會逐漸下跌向面額靠攏；折價債券價格會逐漸上漲向面額靠攏',
+          '溢價債券會越漲越高，折價債券會越跌越低',
+          '兩者價格都會先下跌再上漲'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。即使市場利率完全不動，剩餘期限縮短本身就會讓非平價債券的價格沿著「等殖利率路徑」移動。',
+          '正確！這就是著名的「到期收斂效應（Pull-to-Par Effect）」。因為到期日當天發行人固定償還面額（例如 100），所以無論原本是溢價還是折價，越接近到期日價格必定越貼近面額。',
+          '錯誤。這會導致到期前夕價格偏離償還面額，產生無風險套利機會，不可能發生。',
+          '錯誤。在殖利率不變的前提下，價格向面額收斂是單調（Monotonic）的過程。'
+        ],
+        deepDive: '想像一張「3 年後保證換 100 元現金的禮券」：不管你今天花 110 元（溢價）還是 90 元（折價）買它，到了到期前一天，它值多少？幾乎就是 100 元！所以時間會像磁鐵一樣把價格拉向 100（Pull-to-Par）。',
+        realWorld: '這提醒我們：買進「溢價債券」看到帳面價格慢慢滑向 100 並不是虧錢，那只是溢價的自然攤銷（早就被高票息補回來了）。',
+        miniDrill: {
+          q: '【馬上驗收】若市場殖利率完全不變，持有一支目前報價 108 的溢價債券，一年後它的理論價格會？',
+          opts: ['低於 108，更接近 100', '高於 108，離 100 越來越遠'],
+          answer: 0,
+          exp: '正確！隨到期日逼近，溢價債價格會沿著等殖利率軌跡往面額 100 靠攏。'
+        },
+        enRef: 'Fabozzi, Ch. 2 — Relationship Between Bond Price and Time If Interest Rates Are Unchanged',
+        enText: 'Holding the required yield constant over time, the price of a bond does not remain static unless it is trading at par. As a bond approaches its maturity date, its price converges toward par value—a phenomenon known as the pull-to-par effect. Specifically, the price of a discount bond rises gradually toward par, whereas the price of a premium bond declines gradually toward par, because at maturity the bond’s value must equal its redemption (par) value.',
+        glossary: [
+          ['Pull-to-Par Effect', '到期收斂效應（價格隨時間趨近面額）'],
+          ['Redemption Value', '到期償還價值（通常即面額 Par Value）'],
+          ['Amortization of Premium', '溢價攤銷（溢價債隨時間價格自然遞減）']
+        ]
+      },
+      {
+        id: 'c2-3', chapter: 'ch2', type: '觀念題', difficulty: '中階',
+        stem: '在繪製一般不可贖回債券（Option-free Bond）的「價格－殖利率曲線（Price-Yield Relationship）」時，這條曲線呈現向原點凸出（Convex）的形狀。這在經濟直覺上代表什麼？',
+        terms: ['Price-Yield Relationship', 'Convexity', 'Asymmetric Price Change'],
+        options: [
+          '利率上升 1% 與利率下降 1% 所造成的價格變動幅度完全對稱',
+          '利率下降 1% 帶來的價格「漲幅」，大於利率上升 1% 造成的價格「跌幅」',
+          '利率上升 1% 造成的價格「跌幅」，大於利率下降 1% 帶來的價格「漲幅」',
+          '殖利率越高，債券價格也越高'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。如果價格－殖利率是一條直線才會完全對稱，但因為折現公式是非線性的，曲線實際上是彎曲的。',
+          '正確！正向凸性（Positive Convexity）是債券投資人的好朋友：漲的時候漲得多（利率下降），跌的時候跌得少（利率上升），呈現對投資人有利的不對稱性。',
+          '錯誤。這種「漲得少、跌得多」的現象叫「負凸性（Negative Convexity）」，只會出現在可贖回債券或 MBS 等含權證券上。',
+          '錯誤。債券價格與殖利率呈反向關係，曲線斜率為負。'
+        ],
+        deepDive: '想像一個微笑的滑梯曲線（左高右低、中間往下凹／向原點凸）：往左走（降息）坡度越來越陡，所以價格衝得特別高；往右走（升息）坡度越來越平，所以價格跌得越來越緩。口訣：「正凸性＝漲多跌少的好曲線」。',
+        realWorld: '在利率波動率（MOVE 指數）飆高時，專業交易員願意付更高的價格去買「高凸性」債券（例如超長期零息公債），因為波動越大，正凸性賺到的不對稱紅利越多。',
+        miniDrill: {
+          q: '【馬上驗收】若兩支債券的 Duration 完全相同，但在預期市場利率將大幅劇烈波動時，投資人通常更偏好哪一支？',
+          opts: ['凸性（Convexity）較高的那一支', '凸性（Convexity）較低的那一支'],
+          answer: 0,
+          exp: '答對！同 Duration 下，高凸性債券「利率跌時漲更多、利率升時跌更少」，在劇烈波動環境中完勝。'
+        },
+        enRef: 'Fabozzi, Ch. 2 — Price-Yield Relationship of an Option-Free Bond',
+        enText: 'The price-yield relationship for an option-free bond is not linear; rather, it is convex toward the origin. Because of this convex shape, the percentage price increase resulting from a given decrease in required yield is greater than the percentage price decrease resulting from an equal-sized increase in required yield. This favorable asymmetry is referred to as positive convexity.',
+        glossary: [
+          ['Price-Yield Curve', '價格－殖利率曲線（負斜率、向原點凸出）'],
+          ['Positive Convexity', '正向凸性（漲多跌少的有利性質）'],
+          ['Nonlinear Relationship', '非線性關係（源於複利折現因子）']
+        ]
+      },
+      {
+        id: 'c2-4', chapter: 'ch2', type: '觀念題', difficulty: '中階',
+        stem: '若你在兩個付息日之間購買一支公司債，關於「淨價（Clean Price）」與「全價（Dirty / Full Price）」的敘述，下列何者正確？',
+        terms: ['Clean Price', 'Dirty Price', 'Accrued Interest'],
+        options: [
+          '買方實際支付的金額是淨價（Clean Price），應計利息由賣方自行吸收',
+          '全價（Dirty Price）= 淨價（Clean Price）＋ 應計利息（Accrued Interest），買方實際支付的是全價',
+          '報價系統通常報出全價，以避免價格在付息日當天出現鋸齒狀跳動',
+          '剛過付息日當天（尚未累積天數），全價會遠高於淨價'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。賣方持有該債券已經經過了一段計息期，買方必須先將這段「應計利息」補償給賣方，因此買方實際支付的是全價。',
+          '正確！買方實際掏錢的是 Dirty Price（Full Price）= Clean Price + Accrued Interest。到了下一個付息日，發行人會把整期票息都發給買方，抵銷掉當初先墊付的應計利息。',
+          '錯誤。剛好相反！市場報價習慣報「淨價（Clean Price）」，正是為了剔除隨時間線性增加又在付息日歸零的應計利息，讓報價只反映利率與信用變化。',
+          '錯誤。付息日當天應計利息歸零，此時 Dirty Price = Clean Price。'
+        ],
+        deepDive: '想像半年付一次房租（6000 元），房東在滿 4 個月時把房子賣給你，但 2 個月後租客會把整整 6 個月的 6000 元全部交給你。公平起見，過戶時你必須先多付前 4 個月的 4000 元給舊房東（這就是 Accrued Interest）！所以「報價看 Clean，掏錢付 Dirty」。',
+        realWorld: '在 Bloomberg 終端機看債券報價顯示 98.50 是 Clean Price，但交割確認單上扣款的總金額一定會加上應計利息（Dirty Price）。',
+        miniDrill: {
+          q: '【馬上驗收】如果在「付息日當天」買進債券，Clean Price 與 Dirty Price 的關係是？',
+          opts: ['兩者相等（因為應計利息剛好歸零）', 'Dirty Price 仍遠大於 Clean Price'],
+          answer: 0,
+          exp: '正確！付息日當天剛結清上一期利息，應計利息 = 0，因此 Dirty Price = Clean Price。'
+        },
+        enRef: 'Fabozzi, Ch. 2 — Accrued Interest, Clean Price, and Dirty Price',
+        enText: 'When an investor purchases a bond between coupon payment dates, the buyer must compensate the seller for the coupon interest earned from the last coupon date up to the settlement date—known as accrued interest. The total amount the buyer pays is the full (or dirty) price, equal to the quoted (or clean) price plus accrued interest. Bond markets quote clean prices so that reported prices reflect economic changes in yields rather than the mechanical sawtooth accumulation of interest.',
+        glossary: [
+          ['Accrued Interest', '應計利息（前次付息日至交割日間累積的利息）'],
+          ['Clean / Flat Price', '淨價／除息報價（市場掛牌報價，不含應計利息）'],
+          ['Dirty / Full Price', '全價／含息價（買方實際交割支付的總金額）'],
+          ['Day-Count Convention', '計息天數慣例（美債用 Actual/Actual，公司債常用 30/360）']
+        ]
+      },
+      {
+        id: 'c3-1', chapter: 'ch3', type: '觀念題', difficulty: '基礎',
+        stem: '一支債券目前處於「折價交易（Discount，例如票面利率 5%，市價 92）」。請問它的票面利率（Coupon Rate）、當期收益率（Current Yield）與到期殖利率（YTM）三者的大小關係為？',
+        terms: ['Coupon Rate', 'Current Yield', 'Yield to Maturity (YTM)'],
+        options: [
+          'Coupon Rate < Current Yield < YTM',
+          'YTM < Current Yield < Coupon Rate',
+          'Current Yield < Coupon Rate < YTM',
+          '三者必定完全相等'
+        ],
+        answer: 0,
+        optionExp: [
+          '正確！因為折價買進（市價 92 < 100），當期收益率 = 5 / 92 ≈ 5.43% > 票面利率 5%；而 YTM 還額外計入了到期從 92 漲回 100 的資本利得，所以 YTM 最大！',
+          '錯誤。這是「溢價債券（Premium Bond）」的大小關係：YTM < Current Yield < Coupon Rate。',
+          '錯誤。當市價低於 100 時，Annual Coupon / Price 必然大於 Annual Coupon / 100（即 Coupon Rate）。',
+          '錯誤。只有在債券平價交易（Price = 100）時，三者才會相等。'
+        ],
+        deepDive: '畫一條「階梯」：折價買進有「雙重好康」——①本金變小（分母從 100 降到 92）讓 Current Yield > Coupon；②到期從 92 漲回 100 還多賺價差，讓 YTM > Current Yield！溢價則剛好倒過來（雙重縮水）。',
+        realWorld: '許多新手只看券商頁面寫的「票面利率 8%」就以為能賺 8%，其實如果市價已經漲到 115（溢價），真正持有到期的年化報酬（YTM）可能不到 5%！',
+        miniDrill: {
+          q: '【馬上驗收】若一支債券以「溢價（例如 110 元）」交易，Coupon Rate、Current Yield 與 YTM 誰最大？',
+          opts: ['Coupon Rate 最大（Coupon > Current Yield > YTM）', 'YTM 最大（YTM > Current Yield > Coupon）'],
+          answer: 0,
+          exp: '沒錯！溢價買進不僅分母變大拉低 Current Yield，到期還會從 110 跌回 100 產生資本損失，所以 YTM 最小、Coupon 最大。'
+        },
+        enRef: 'Fabozzi, Ch. 3 — Conventional Yield Measures',
+        enText: 'Current yield relates the annual dollar coupon interest to the market price, ignoring any capital gain or loss if the bond is held to maturity. Yield to maturity (YTM), by contrast, incorporates both coupon income and the amortized discount or premium over the bond’s remaining life. Consequently, for a discount bond, Coupon Rate < Current Yield < YTM; for a premium bond, the ranking reverses: YTM < Current Yield < Coupon Rate.',
+        glossary: [
+          ['Current Yield', '當期收益率（年票息 ÷ 目前市價）'],
+          ['Yield to Maturity (YTM)', '到期殖利率（考量票息＋資本利得/損失＋時間價值）'],
+          ['Capital Gain / Loss', '到期資本利得（折價債）或資本損失（溢價債）']
+        ]
+      },
+      {
+        id: 'c3-2', chapter: 'ch3', type: '觀念題', difficulty: '中階',
+        stem: 'Fabozzi 在第 3 章特別強調，投資人若要「真正實現（Realize）」買進當下所計算出的到期殖利率（YTM），必須同時滿足哪兩項關鍵前提？',
+        terms: ['YTM Assumptions', 'Reinvestment Rate', 'Realized Compound Yield'],
+        options: [
+          '債券必須是零息債券，且發行人不能提前贖回',
+          '投資人必須持有到期，且期間收到的每一筆票息都必須能以「等於當初 YTM 的利率」進行再投資',
+          '市場利率在持有期間必須持續下降，且債券必須以溢價交易',
+          '投資人只需持有到期即可，中途票息的再投資利率完全不影響最終實現報酬率'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。雖然零息債券沒有再投資問題，但這不是 YTM 定義上的前提條件。',
+          '正確！這是 Fabozzi 反覆強調的 YTM 致命盲點：YTM 隱含假設「中途所有票息都能以相同的 YTM 利率滾存再投資」。若未來利率下降，實際實現的複利報酬率（Realized Yield）就會低於當初的 YTM。',
+          '錯誤。若利率持續下降，再投資報酬率反而會拉低實現殖利率（除非提前賣出賺價差）。',
+          '錯誤。對於長天期、高票息債券，利息再投資所產生的「息上息（Interest-on-Interest）」甚至可能佔總美元報酬的一半以上！'
+        ],
+        deepDive: 'YTM 其實就是財務學裡的 IRR（內部報酬率）。IRR 數學上天生假設「中途領出來的每一塊錢，都可以立刻再投入一樣高報酬的專案」。如果買完債券隔天市場大降息，你領的票息只能存 1% 定存，最後總報酬絕對達不到當初承諾的 6% YTM！',
+        realWorld: '退休基金做長期資產配置時，絕不會把 YTM 當成保證報酬率，而是會用「情境分析（Horizon Analysis）」假設不同的未來再投資利率。',
+        miniDrill: {
+          q: '【馬上驗收】若你買進一支 20 年期高息債（YTM = 7%）並持有到期，但期間市場利率降到 3%，你的「實際實現年化報酬率」會？',
+          opts: ['低於 7%（因為中途票息只能用 3% 再投資）', '剛好等於 7%（因為你持有到期了）'],
+          answer: 0,
+          exp: '答對！持有到期只保證本金拿回來，但中途票息無法以 7% 滾存，實現報酬率必定低於 7%。'
+        },
+        enRef: 'Fabozzi, Ch. 3 — Limitations of Yield to Maturity & Interest-on-Interest',
+        enText: 'A promised yield to maturity will be realized by an investor only if two stringent conditions are met: (1) the bond is held to maturity without default or call, and (2) all interim coupon payments are reinvested at a rate equal to the initial YTM. For long-term coupon bonds, the interest-on-interest component can account for a substantial portion of total dollar return, making the reinvestment assumption a critical limitation of YTM.',
+        glossary: [
+          ['Interest-on-Interest', '息上息（票息再投資所賺取的複利收益）'],
+          ['Realized Compound Yield', '實際實現複利殖利率（依真實再投資利率計算）'],
+          ['Promised Yield', '承諾殖利率（假設不違約且按 YTM 再投資的理論值）']
+        ]
+      },
+      {
+        id: 'c3-3', chapter: 'ch3', type: '觀念題', difficulty: '中階',
+        stem: '在評估一支「可贖回債券（Callable Bond）」時，實務上常計算「最差殖利率（Yield to Worst, YTW）」。請問 YTW 的定義是？',
+        terms: ['Yield to Call (YTC)', 'Yield to Worst (YTW)', 'Call Schedule'],
+        options: [
+          '將債券的 YTM 減去通貨膨脹率後的實質殖利率',
+          '比較到期殖利率（YTM）與所有可能贖回日的贖回殖利率（YTC）後，取其中「最低」的那一個數值',
+          '假設發行人發生違約時的最低回收率',
+          '所有贖回殖利率（YTC）的算術平均值'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。扣除通膨後的叫實質殖利率（Real Yield），不是 YTW。',
+          '正確！因為提前贖回權在發行人手上，發行人會在對自己最有利（也就是對投資人最不利）的時間點贖回。保守估計下，投資人會把 YTM 與每個可能贖回日的 YTC 全部算出來，取最小值作為 YTW。',
+          '錯誤。YTW 衡量的是贖回風險下的保守殖利率，並未假設違約。',
+          '錯誤。取平均會高估最壞情況下的報酬率，不符合保守原則。'
+        ],
+        deepDive: '想像你是發債的公司，你有 3 個時間點可以提前買回債券，也可以撐到到期。身為理性的公司財務長，你會挑「付給投資人成本最低」的那個時間點！所以投資人反過來推算：把 YTM 和每一個 YTC 列出來，挑「最小」的那個，就是你最壞情況拿到的殖利率（YTW）。',
+        realWorld: '買進溢價交易的可贖回債券時（例如市價 105、贖回價 100），若只看 YTM 可能高達 6%，但若 1 年後就被 100 塊強制買回，YTC（也就是 YTW）甚至可能是負的！',
+        miniDrill: {
+          q: '【馬上驗收】某可贖回債券的 YTM = 6.2%，第 3 年贖回 YTC = 5.4%，第 5 年贖回 YTC = 5.8%。它的 YTW 是多少？',
+          opts: ['5.4%（取全部中的最小值）', '6.2%（取 YTM）'],
+          answer: 0,
+          exp: '正確！YTW = min(YTM, 所有 YTC) = min(6.2%, 5.4%, 5.8%) = 5.4%。'
+        },
+        enRef: 'Fabozzi, Ch. 3 — Yield to Call and Yield to Worst',
+        enText: 'For a callable bond with multiple call dates and call prices, investors compute the yield to every possible call date (yield to call, or YTC) as well as the yield to maturity (YTM). The lowest of all these yields is known as the yield to worst (YTW). While YTW is widely quoted as a conservative metric, Fabozzi notes that it still suffers from the same reinvestment assumptions and ignores interest rate volatility.',
+        glossary: [
+          ['Yield to Call (YTC)', '贖回殖利率（假設債券在特定贖回日被買回的內部報酬率）'],
+          ['Yield to Worst (YTW)', '最差殖利率（YTM 與所有 YTC 中的最小值）'],
+          ['Call Price', '贖回價格（通常為面額或面額加計贖回溢價）']
+        ]
+      },
+      {
+        id: 'c3-4', chapter: 'ch3', type: '觀念題', difficulty: '中階',
+        stem: '美國債券市場慣例將半年付息一次的每期殖利率直接乘以 2，稱為「債券等價殖利率（Bond-Equivalent Yield, BEY）」。若一支美債每半年複利報酬率為 3%（BEY = 6%），其「有效年利率（Effective Annual Yield, EAY）」會如何？',
+        terms: ['Bond-Equivalent Yield (BEY)', 'Effective Annual Yield (EAY)', 'Semiannual Compounding'],
+        options: [
+          '等於 6.00%，因為一年有兩個半年',
+          '大於 6.00%（約 6.09%），因為半年領到的利息在下半年會繼續複利',
+          '小於 6.00%（約 5.91%），因為複利會稀釋年化報酬',
+          '等於 3.00%'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。直接乘以 2（3% × 2 = 6%）忽略了上半年利息在下半年產生的「利滾利」效果。',
+          '正確！EAY = (1 + 0.03)^2 − 1 = 1.0609 − 1 = 6.09%。只要一年複利次數大於 1 次，有效年利率（EAY）必定大於名目年化報價（BEY）。',
+          '錯誤。複利次數增加會提高而非降低實際年化報酬。',
+          '錯誤。3% 只是「半年度」的殖利率，未經年化。'
+        ],
+        deepDive: '想像把 100 元存半年賺 3 元變 103 元；下半年你是用 103 元去生 3% 利息（賺 3.09 元），而不是只用 100 元！所以全年總共賺 6.09 元（6.09%），這多出來的 0.09% 就是「利滾利」。BEY 偷懶直接乘以 2（6%），所以 EAY 永遠大於 BEY。',
+        realWorld: '跨市場比較「美債（半年付息）」與「歐元區債券（年度付息）」時，必須統一換算成 EAY（或同一複利頻率）才公平！',
+        miniDrill: {
+          q: '【馬上驗收】若一支季付息債券（一年 4 次）的每季利率是 1.5%（名目年率 6%），其有效年利率（EAY）與 6.00% 相比？',
+          opts: ['大於 6.00%（約 6.14%）', '等於 6.00%'],
+          answer: 0,
+          exp: '答對！EAY = (1.015)^4 − 1 ≈ 6.136% > 6.00%，一年複利越多次，EAY 高出名目年率越多。'
+        },
+        enRef: 'Fabozzi, Ch. 3 — Annualizing Yields: Bond-Equivalent vs. Effective Annual Yield',
+        enText: 'In the U.S. bond market, yields on semiannual-pay bonds are annualized by simply doubling the semiannual periodic yield; this convention is called the bond-equivalent yield (BEY). However, doubling ignores compounding within the year. The true annualized return—the effective annual yield (EAY)—is computed as (1 + periodic yield)^m − 1, which always exceeds the BEY whenever compounding occurs more than once per year.',
+        glossary: [
+          ['Bond-Equivalent Yield (BEY)', '債券等價殖利率（半年期利率 × 2 的市場報價慣例）'],
+          ['Effective Annual Yield (EAY)', '有效年殖利率（計入年內複利後的真實年化報酬）'],
+          ['Periodic Interest Rate', '每期利率（每半年計息一次的單期利率）']
+        ]
+      },
+      {
+        id: 'c4-1', chapter: 'ch4', type: '觀念題', difficulty: '基礎',
+        stem: '一支債券的「修正存續期間（Modified Duration）」為 6.5。這代表當市場殖利率發生微小平行變動時，債券價格大約會如何反應？',
+        terms: ['Modified Duration', 'Macaulay Duration', 'Price Sensitivity'],
+        options: [
+          '殖利率上升 1%（100 bps），債券價格大約上漲 6.5%',
+          '殖利率上升 1%（100 bps），債券價格大約下跌 6.5%',
+          '再過 6.5 年，這支債券就會到期償還本金',
+          '不論殖利率上升 1% 還是 5%，價格都精準下跌 6.5% × Δy，完全沒有誤差'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。方向搞反了！債券價格與殖利率呈「反向」變動，殖利率上升時價格會下跌。',
+          '正確！Modified Duration 直接衡量殖利率每變動 1%（100 bps）時，債券價格的近似百分比變動：ΔP/P ≈ −ModDur × Δy。',
+          '錯誤。Modified Duration 不是到期年限（只有零息債券的 Macaulay Duration 才等於到期年限）。',
+          '錯誤。Duration 只是價格－殖利率曲線的一階線性切線近似；當利率變動很大（例如 5%）時，必須加上「凸性（Convexity）」修正，否則誤差很大。'
+        ],
+        deepDive: '把 Modified Duration 當成債券的「利率槓桿倍數」：ModDur = 6.5 就是「利率動 1%，債價反方向動 6.5%」！記住兩件事：①永遠加負號（反向）；②只適合小幅度利率變動（大幅變動要補 Convexity）。',
+        realWorld: '所有債券 ETF（如 TLT、IEF、SHY）的月報第一頁都會標註 Effective/Modified Duration，讓你一眼看出聯準會升降息 1 碼（25 bps）時 ETF 淨值會跳多少。',
+        miniDrill: {
+          q: '【馬上驗收】若某債券 ETF 的 Modified Duration 為 8，今天 10 年期公債殖利率突然「下降 0.5%（50 bps）」，ETF 價格大約會？',
+          opts: ['上漲約 4%', '下跌約 4%'],
+          answer: 0,
+          exp: '沒錯！%ΔP ≈ −8 × (−0.5%) = +4%，利率下降、債價上漲！'
+        },
+        enRef: 'Fabozzi, Ch. 4 — Measuring Bond Price Volatility: Modified Duration',
+        enText: 'Modified duration is the first-order linear approximation of the percentage price change of a bond for a given small change in yield: %ΔPrice ≈ −Modified Duration × Δy. It is linked to Macaulay duration by dividing by (1 + y/k), where k is the number of coupon periods per year. Because it relies on the tangent line to the price-yield curve, its accuracy diminishes for large yield swings.',
+        glossary: [
+          ['Modified Duration', '修正存續期間（利率變動 1% 對應的近似價格變動百分比）'],
+          ['Macaulay Duration', '麥考利存續期間（現金流現值的加權平均回收年期）'],
+          ['Basis Point (bp)', '基點（1 bp = 0.01%，100 bps = 1%）']
+        ]
+      },
+      {
+        id: 'c4-2', chapter: 'ch4', type: '觀念題', difficulty: '中階',
+        stem: '對於一支具有「正向凸性（Positive Convexity）」的不可贖回債券，如果只用存續期間（Duration）來估算「大幅」利率變動下的新價格，會產生什麼系統性誤差？',
+        terms: ['Tangent Line Approximation', 'Positive Convexity', 'Convexity Adjustment'],
+        options: [
+          '不論利率上升或下降，只用 Duration 估算出的新價格都會「低於」真實債券價格',
+          '不論利率上升或下降，只用 Duration 估算出的新價格都會「高於」真實債券價格',
+          '利率上升時估算偏高，利率下降時估算偏低',
+          '利率上升時估算偏低，利率下降時估算偏高'
+        ],
+        answer: 0,
+        optionExp: [
+          '正確！因為真實的價格－殖利率曲線彎曲在切線（Duration 直線）的「上方」。所以無論利率往右（上升）還是往左（下降），切線算出的價格都永遠低於真實曲線：也就是低估漲幅、高估跌幅！',
+          '錯誤。切線位於正向凸性曲線的「下方」，不是上方。',
+          '錯誤。兩個方向的切線都在真實曲線下方，誤差方向一致（都低估真實價格）。',
+          '錯誤。加上正的凸性項 (+ ½ × Convexity × Δy²) 後，兩個方向的估算價格都會往上修正。'
+        ],
+        deepDive: '在紙上畫一個向上開口的碗（真實債價曲線），再在碗底畫一條貼著它的斜直線（Duration 切線）：不管你往左還是往右移動，直線永遠在碗的「下方」！這代表 Duration 永遠過於悲觀——永遠低估真實價格。',
+        realWorld: '大型投行風控部門若只用 DV01（Duration）算極端壓力測試（例如利率瞬間跳 200 bps），會嚴重高估長債部位的帳面虧損，必須納入 Gamma / Convexity。',
+        miniDrill: {
+          q: '【馬上驗收】若市場利率大漲 200 bps，只用 Duration 估算出債價跌 14%，那加上正向凸性（Positive Convexity）後的真實跌幅會？',
+          opts: ['小於 14%（例如只跌 12.8%，真實價格較高）', '大於 14%（例如跌 15.2%，真實價格較低）'],
+          answer: 0,
+          exp: '完全正確！正凸性永遠把價格往上拉（+½·C·Δy² > 0），所以真實價格高於直線估算，跌幅會比 14% 小。'
+        },
+        enRef: 'Fabozzi, Ch. 4 — Convexity Measure and Approximation Error',
+        enText: 'Because the price-yield curve of an option-free bond lies strictly above its tangent line at every yield other than the initial yield, duration alone systematically underestimates the actual bond price for large yield changes in either direction. Specifically, duration underestimates the price increase when yields fall and overestimates the price decline when yields rise. Adding the positive convexity adjustment corrects this curvature error.',
+        glossary: [
+          ['Tangent Line', '切線（存續期間所代表的線性近似）'],
+          ['Convexity Adjustment', '凸性調整項（+ ½ × Convexity × (Δy)²，對正凸性債永遠為正）'],
+          ['Second-Order Approximation', '二階泰勒展開近似（同時考量斜率與曲率）']
+        ]
+      },
+      {
+        id: 'c4-3', chapter: 'ch4', type: '觀念題', difficulty: '進階',
+        stem: '為什麼 Fabozzi 強烈警告：評估「可贖回債券（Callable Bond）」或「MBS」的利率風險時，不能使用傳統的修正存續期間（Modified Duration），而必須改用「有效存續期間（Effective Duration）」？',
+        terms: ['Effective Duration', 'Modified Duration', 'Interest-Rate-Dependent Cash Flows'],
+        options: [
+          '因為修正存續期間的計算需要電腦模擬，速度太慢',
+          '因為修正存續期間假設利率變動時「未來現金流固定不變」，但含權債券的現金流會隨利率變動而改變（被提前贖回或提前還款）',
+          '因為有效存續期間永遠比修正存續期間大，計算起來更保守',
+          '因為修正存續期間無法計算半年付息的債券'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。相反，有效存續期間才需要透過利率二項樹或蒙地卡羅模型重新定價來計算。',
+          '正確！Modified Duration 的數學推導假設「現金流獨立於利率」。但 Callable Bond 或 MBS 一旦利率下跌，發行人或房貸戶就會提前還款，現金流本身會改變！Effective Duration 透過 (V₋ − V₊) / (2 × V₀ × Δy) 把現金流變化納入定價模型。',
+          '錯誤。對於 Callable Bond，利率下跌時有效存續期間反而會大幅「縮短」，遠小於 Modified Duration。',
+          '錯誤。Modified Duration 完全可以處理半年付息的無選擇權債券。'
+        ],
+        deepDive: '記住一個核心分水嶺：「現金流會不會隨利率變動？」——不會變（一般公債/不可贖回債）用 Modified Duration；會變（Callable、Putable、MBS）一律必須用 Effective Duration！',
+        realWorld: 'MBS 交易台每天都要跑數千條利率路徑（Monte Carlo）重新計算 Effective Duration，才能知道該空多少口公債期貨來避險。',
+        miniDrill: {
+          q: '【馬上驗收】下面哪一種債券「最必須」使用 Effective Duration 來衡量利率風險？',
+          opts: ['不動產抵押貸款證券（MBS）與可贖回公司債', '美國 10 年期不可贖回零息公債（STRIPS）'],
+          answer: 0,
+          exp: '答對！MBS 與可贖回債都有內含選擇權，現金流隨利率變動，必須使用 Effective Duration。'
+        },
+        enRef: 'Fabozzi, Ch. 4 — Effective Duration vs. Modified Duration',
+        enText: 'Modified duration assumes that a bond’s expected cash flows do not change when interest rates change—an assumption that holds only for option-free bonds. For securities with embedded options, such as callable bonds and mortgage-backed securities, changes in interest rates alter the likelihood of call or prepayment and thus change the cash flows themselves. Effective (or option-adjusted) duration accounts for these cash flow changes by using a valuation model to estimate prices after parallel shifts in the benchmark yield curve.',
+        glossary: [
+          ['Effective Duration', '有效存續期間（考量含權債券現金流變動的真實敏感度）'],
+          ['Option-Adjusted Duration', '選擇權調整存續期間（即 Effective Duration）'],
+          ['Parallel Shift', '殖利率曲線平行移動']
+        ]
+      },
+      {
+        id: 'c4-4', chapter: 'ch4', type: '觀念題', difficulty: '進階',
+        stem: '一支可贖回債券在什麼情況下會出現「負凸性（Negative Convexity）」現象？',
+        terms: ['Negative Convexity', 'Call Price', 'Price Compression'],
+        options: [
+          '當市場利率大幅上升，債券價格跌破面額時',
+          '當市場利率大幅下降至接近或低於票面利率，使贖回機率大增、債價被壓抑在贖回價附近時',
+          '當發行人的信用評等被降評時',
+          '任何可贖回債券在所有利率水準下都永遠呈現負凸性'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。當市場利率大幅上升時，發行人完全沒有誘因提前贖回（選擇權處於深度價外），此時可贖回債券的行為與一般債券無異，呈現「正向凸性」。',
+          '正確！當利率降到低於票面利率時，市場預期發行人極可能行使贖回權，債價漲勢被贖回價（Call Price）封頂（Price Compression），曲線反轉向下彎曲，形成「漲得少、跌得多」的負凸性。',
+          '錯誤。信用降評會擴大信用利差並壓低債價，與利率下跌引發的負凸性機制不同。',
+          '錯誤。在利率遠高於票面利率的區間，可贖回債券仍具正凸性；負凸性主要出現在低利率區間。'
+        ],
+        deepDive: '想像天花板就在 100 元（贖回價）：當利率很高、債價只有 80 元時，離天花板很遠，它像普通債券一樣活蹦亂跳（正凸性）。但當利率大跌、債價衝到 99 元快撞到天花板時，再降息也漲不動了，可是一旦升息卻照樣往下摔——這就是「漲有限、跌無底」的負凸性！',
+        realWorld: '因為負凸性對投資人不利，市場會給予負凸性債券（如 MBS 與 Callable 債）更高的票息／利差作為「賣出波動率」的補償。',
+        miniDrill: {
+          q: '【馬上驗收】若某可贖回債票面利率為 5%，目前市場利率飆升到 9%（債價跌到 75），此時它呈現正凸性還是負凸性？',
+          opts: ['正向凸性（因為離贖回門檻很遠，幾乎不可能被贖回）', '負凸性（只要是可贖回債就一定是負凸性）'],
+          answer: 0,
+          exp: '正確！利率 9% 遠高於 5% 票息，發行人絕不可能贖回，此時它行為幾乎等同於無選擇權債券（正凸性）。'
+        },
+        enRef: 'Fabozzi, Ch. 4 — Negative Convexity of Callable Bonds',
+        enText: 'At high yield levels well above the coupon rate, a callable bond behaves much like an option-free bond and exhibits positive convexity because the call option is far out of the money. However, as yields fall toward and below the coupon rate, the probability of the bond being called rises sharply. Price appreciation slows and flattens near the call price—a region characterized by negative convexity, where price gains from further yield drops are smaller than price losses from equal yield increases.',
+        glossary: [
+          ['Negative Convexity', '負凸性（利率降時漲幅受限、利率升時跌幅加劇）'],
+          ['Out of the Money', '價外（目前行使選擇權不划算）'],
+          ['Call Threshold', '贖回門檻（利率低於此水準時贖回機率大增）']
+        ]
+      },
+      {
+        id: 'c5-1', chapter: 'ch5', type: '觀念題', difficulty: '中階',
+        stem: 'Fabozzi 在第 5 章提出「無套利定價法（Arbitrage-Free Valuation）」：與其用單一 YTM 折現整支債券，更嚴謹的做法應該是用什麼來折現每一筆現金流？',
+        terms: ['Arbitrage-Free Valuation', 'Treasury Spot Rate Curve', 'Stripping'],
+        options: [
+          '用每一年的通貨膨脹預期率折現',
+          '將債券視為一組零息債券的組合，每一期現金流各自用對應到期日的「即期利率（Spot Rate）」折現',
+          '用當期收益率（Current Yield）統一折現所有現金流',
+          '用最近一次拍賣的 3 個月國庫券利率統一折現'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。通膨預期只是名目利率的組成之一，不能直接當作折現率。',
+          '正確！任何附息債券都可以拆解（Strip）成一籃子不同到期日的零息債券。若市場價格偏離「以各年期 Spot Rate 折現的總和」，交易員就能透過買進拆解或重組賺取無風險套利。',
+          '錯誤。Current Yield 連時間價值與到期本金損益都沒納入，不能用來定價。',
+          '錯誤。用單一短期利率折現長期現金流，忽略了殖利率曲線的期限結構。'
+        ],
+        deepDive: '把一支 3 年期附息債想成「3 張不同到期日的支票」：1 年後兌現的支票當然要用 1 年期利率折現，3 年後兌現的要用 3 年期利率折現！如果全用同一個 YTM 折現，就像不管水果是蘋果還是和牛都按同一公斤價稱重，會被套利客把禮盒拆開單賣賺爆。',
+        realWorld: '華爾街投行的 STRIPS 交易部門正是靠「拆解公債（Stripping）」與「重組公債（Reconstitution）」讓市場價格永遠緊貼無套利定價。',
+        miniDrill: {
+          q: '【馬上驗收】若一支附息公債的市場價格「低於」用各年期 Spot Rate 折現加總的無套利價值，套利者應該怎麼做？',
+          opts: ['買進該附息公債、拆解成零息債券（STRIPS）分別高價賣出', '放空該附息公債、買進各年期零息債券'],
+          answer: 0,
+          exp: '答對！買便宜的整體（附息債），拆成較貴的零件（各年期零息債）賣掉，立刻鎖定無風險利潤！'
+        },
+        enRef: 'Fabozzi, Ch. 5 — Arbitrage-Free Valuation and the Theoretical Spot Rate Curve',
+        enText: 'The traditional valuation approach discounts every cash flow of a bond at a single yield to maturity, implicitly assuming a flat yield curve. Arbitrage-free valuation instead views any coupon bond as a package of zero-coupon bonds, discounting each cash flow by the unique Treasury spot rate corresponding to its exact payment date. If a bond’s market price deviated from this arbitrage-free value, dealers could strip or reconstitute the cash flows to lock in a riskless profit.',
+        glossary: [
+          ['Spot Rate (Zero Rate)', '即期利率（對應特定年期的零息債券殖利率）'],
+          ['Arbitrage-Free Valuation', '無套利定價法（逐筆現金流按對應即期利率折現）'],
+          ['Bootstrapping', '拔靴法（由附息公債價格逐期推算即期利率曲線的方法）']
+        ]
+      },
+      {
+        id: 'c5-2', chapter: 'ch5', type: '觀念題', difficulty: '中階',
+        stem: '根據「流動性偏好理論（Liquidity Preference Theory）」，即使市場預期未來短期利率將維持「完全平穩不變」，殖利率曲線通常仍會呈現什麼形狀？為什麼？',
+        terms: ['Liquidity Preference Theory', 'Pure Expectations Theory', 'Term Premium'],
+        options: [
+          '完全水平（Flat），因為市場預期未來利率不變',
+          '向上傾斜（Upward-Sloping），因為長期債券利率風險高，投資人會要求額外的「流動性／期限溢酬（Liquidity / Term Premium）」',
+          '向下倒掛（Inverted），因為長期債券需求永遠大於短期債券',
+          '駝峰型（Humped），因為中期債券沒有買家'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。那是「純粹預期理論（Pure Expectations Theory）」的推論，它忽略了長期債券的價格波動風險。',
+          '正確！流動性偏好理論認為：債券年期越長、價格波動（利率風險）越大，風險趨避的投資人偏好短債的流動性與穩定性；除非長債提供額外的「期限溢酬」，否則不願持有，故正常情況下曲線向上傾斜。',
+          '錯誤。倒掛通常發生在市場強烈預期未來降息或經濟衰退時。',
+          '錯誤。駝峰型並非流動性偏好理論在利率預期平穩時的推論。'
+        ],
+        deepDive: '想像把錢借給朋友 1 個月 vs. 借 10 年：就算你覺得未來 10 年物價利率都不變，你還是會覺得「借 10 年變數太大、中途要急用賣掉可能虧錢」，所以你一定會多收一點「安心費（Term Premium）」。因此正常殖利率曲線天生往上翹！',
+        realWorld: '當殖利率曲線出現「倒掛（短率 > 長率）」時格外震撼，因為它代表市場對未來降息的預期強烈到連正向的 Term Premium 都被壓垮了。',
+        miniDrill: {
+          q: '【馬上驗收】在「流動性偏好理論」下，觀察到的遠期利率（Forward Rate）與市場真正預期的未來即期利率相比會如何？',
+          opts: ['遠期利率 > 預期未來即期利率（因為多包含了正向的期限溢酬）', '遠期利率永遠等於預期未來即期利率'],
+          answer: 0,
+          exp: '沒錯！Forward Rate = 預期未來即期利率 + Term Premium，所以會系統性高估市場真正的升息預期。'
+        },
+        enRef: 'Fabozzi, Ch. 5 — Determinants of the Shape of the Term Structure',
+        enText: 'Unlike the pure expectations theory—which asserts that forward rates are unbiased predictors of future spot rates—the liquidity preference theory argues that investors are risk-averse and demand a positive liquidity (term) premium to hold longer-maturity bonds due to their greater price volatility. Consequently, even when the market expects future short-term rates to remain unchanged, the yield curve will still slope upward.',
+        glossary: [
+          ['Pure Expectations Theory', '純粹預期理論（遠期利率完全等於預期未來即期利率）'],
+          ['Liquidity Preference Theory', '流動性偏好理論（長債須提供正向期限溢酬）'],
+          ['Market Segmentation Theory', '市場區隔理論（各年期供需由特定機構偏好獨立決定）']
+        ]
+      },
+      {
+        id: 'c5-3', chapter: 'ch5', type: '觀念題', difficulty: '中階',
+        stem: '如果目前的公債即期利率曲線（Spot Rate Curve）呈現「向上傾斜（Upward-Sloping）」，則推算出的隱含遠期利率曲線（Forward Rate Curve）會位於即期利率曲線的哪一側？',
+        terms: ['Spot Rate Curve', 'Forward Rate Curve', 'Marginal vs. Average'],
+        options: [
+          '上方（Forward Rate > Spot Rate）',
+          '下方（Forward Rate < Spot Rate）',
+          '完全重疊',
+          '不一定，要看票面利率高低'
+        ],
+        answer: 0,
+        optionExp: [
+          '正確！這跟「邊際值與平均值」的數學關係一模一樣：即期利率是從現在到第 n 年的幾何平均利率，遠期利率則是最後那一年的邊際利率。要讓平均值一路往上拉升，邊際值（Forward Rate）必定高於平均值（Spot Rate）！',
+          '錯誤。只有當即期利率曲線「向下倒掛（Downward-Sloping）」時，遠期利率曲線才會位於下方。',
+          '錯誤。只有在殖利率曲線完全水平（Flat）時，兩條曲線才會重疊。',
+          '錯誤。即期與遠期利率是針對零息利率定義的，與個別債券的票面利率無關。'
+        ],
+        deepDive: '用「考試平均分」秒懂：你第 1 次考 80 分（1 年期 Spot = 80），考完第 2 次後兩次平均拉高到 85 分（2 年期 Spot = 85）。那第 2 次單科（Forward Rate）一定考幾分？90 分！一定要高於平均 85 才能把平均往上拉。',
+        realWorld: '債券交易員看 Forward Curve 判斷市場到底定價了多少次升息／降息，如果他們認為實際未來利率不會漲到 Forward 那麼高，就會「買長債、鎖定高遠期利率」。',
+        miniDrill: {
+          q: '【馬上驗收】若即期利率曲線呈現「倒掛（向下傾斜，1 年期 5%、2 年期 4.5%）」，那麼隱含遠期利率曲線會在即期曲線的？',
+          opts: ['下方（第 2 年遠期利率約 4.0% < 4.5%）', '上方（第 2 年遠期利率 > 4.5%）'],
+          answer: 0,
+          exp: '完全正確！平均分從 5 掉到 4.5，第 2 次單科必定低於平均（約 4.0%），所以遠期曲線在下方！'
+        },
+        enRef: 'Fabozzi, Ch. 5 — Forward Rates and the Spot Rate Curve',
+        enText: 'Forward rates represent the marginal interest rates for future periods implied by the current spot rate curve, whereas spot rates represent geometric averages from today to each maturity. Whenever the spot rate curve is upward-sloping, the marginal (forward) rate must lie above the average (spot) rate to pull the average upward. Conversely, for an inverted spot curve, the forward curve lies below the spot curve.',
+        glossary: [
+          ['Implied Forward Rate', '隱含遠期利率（由現行即期曲線推算的未來某段期間利率）'],
+          ['Inverted Yield Curve', '倒掛殖利率曲線（短率高於長率）'],
+          ['Breakeven Rate', '損益兩平利率（決定買長債或滾動短債無差異的遠期利率）']
+        ]
+      },
+      {
+        id: 'c5-4', chapter: 'ch5', type: '觀念題', difficulty: '基礎',
+        stem: '當宏觀經濟突然陷入衰退疑慮，金融市場出現「避險潮（Flight to Quality）」時，公司債相對於同年期美國公債的「信用利差（Credit Spread）」通常會如何變化？',
+        terms: ['Credit Spread', 'Flight to Quality', 'Treasury Benchmark'],
+        options: [
+          '信用利差大幅收窄（Tighten），因為投資人搶買高殖利率的公司債',
+          '信用利差大幅擴大（Widen），因為投資人拋售風險較高的公司債、湧入安全的美國公債',
+          '信用利差保持不變，只有公債殖利率下跌',
+          '公司債殖利率會跌破同年期美國公債殖利率'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。經濟衰退時企業違約風險上升，投資人會避開公司債而非搶買。',
+          '正確！避險潮下，資金湧入公債壓低公債殖利率，同時拋售公司債推高公司債殖利率，兩者差距（Credit Spread）因此急劇擴大（Widen），尤其是高收益債（High-Yield Bonds）。',
+          '錯誤。公債與公司債在衰退期呈現截然不同的資金流向，利差必然變動。',
+          '錯誤。由於公司債承擔違約與流動性風險，其殖利率不會低於無風險的同年期美國公債。'
+        ],
+        deepDive: '想像暴風雨來臨：大家狂奔進最堅固的防空洞（美國公債，搶到價格漲、殖利率跌），同時逃離木屋（公司債，賣到價格跌、殖利率升）。兩邊一降一升，中間的差距（Credit Spread = 公司債殖利率 − 公債殖利率）就瞬間拉開！口訣：「景氣差 → 利差大（Widen）」。',
+        realWorld: '2008 年金融海嘯與 2020 年 3 月疫情爆發時，美國高收益債信用利差都在幾週內從 350 bps 暴衝破 1000 bps。',
+        miniDrill: {
+          q: '【馬上驗收】在經濟強勁復甦、企業獲利大增的景氣繁榮期，公司債的信用利差通常會？',
+          opts: ['收窄（Tighten）', '擴大（Widen）'],
+          answer: 0,
+          exp: '正確！景氣好時違約率低，資金敢買公司債賺取額外息收，把信用利差壓窄（Tighten）。'
+        },
+        enRef: 'Fabozzi, Ch. 5 — Intermarket Sector Spreads and Credit Spreads',
+        enText: 'Credit spreads—the yield differences between corporate bonds and comparable-maturity Treasury securities—are countercyclical. During economic downturns or financial stress, investors exhibit a "flight to quality," selling risky corporate debt and moving into safe-haven Treasuries. This simultaneously drives Treasury yields down and corporate yields up, causing credit spreads to widen sharply, particularly among lower-rated high-yield issuers.',
+        glossary: [
+          ['Credit Spread', '信用利差（公司債殖利率 − 同年期公債殖利率）'],
+          ['Flight to Quality', '避險潮（資金撤離風險資產、湧入無風險公債）'],
+          ['Spread Widening / Tightening', '利差擴大（偏空信用）／ 利差收窄（偏多信用）']
+        ]
+      },
+      {
+        id: 'c6-1', chapter: 'ch6', type: '觀念題', difficulty: '進階',
+        stem: '在不動產抵押貸款證券（MBS）中，當市場房貸利率「大幅下跌」時，屋主紛紛提前還款（轉貸），這對 MBS 投資人造成的主要風險稱為？',
+        terms: ['MBS', 'Prepayment Risk', 'Contraction Risk', 'Extension Risk'],
+        options: [
+          '展期風險（Extension Risk）：債券存續期間意外拉長，資金被鎖在低利率上',
+          '收縮風險（Contraction Risk）：本金加速提前回流，迫使投資人在低利率環境再投資，且債價上漲受限',
+          '匯率風險（Exchange-Rate Risk）',
+          '完全沒有風險，因為提早拿回本金對投資人永遠是好事'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。展期風險（Extension Risk）發生在利率「大幅上升」時：屋主捨不得放棄原本的低利房貸而停止轉貸，導致 MBS 投資人被迫持有更久、無法拿回本金去買高利率新債。',
+          '正確！這就是 MBS 著名的收縮風險（Contraction Risk）：利率下跌時屋主大舉轉貸（相當於行使 Call Option），MBS 期限縮短、本金湧回低利率市場，產生類似可贖回債的負凸性。',
+          '錯誤。這與跨幣別匯率波動無關。',
+          '錯誤。在利率暴跌時提早拿回本金，失去原本的高息資產又只能低利再投資，對 MBS 投資人是典型壞消息。'
+        ],
+        deepDive: '記住 MBS 的「雙向折磨口訣」：① 降息 → 屋主狂轉貸 → 壽命「收縮」（Contraction Risk），好息被提前還光！② 升息 → 屋主死守低利房貸不搬家 → 壽命「拉長」（Extension Risk），你被套牢在低息債上！',
+        realWorld: '2022–2023 年美國房貸利率飆上 7%，導致 2020 年 3% 房貸的 MBS 幾乎沒人提前還款，發生嚴重的 Extension Risk，這正是矽谷銀行（SVB）長債暴虧的重要推手之一！',
+        miniDrill: {
+          q: '【馬上驗收】當房貸利率從 3% 飆升到 7%，3% 票息的 MBS 投資人面臨的是哪一種提前還款風險？',
+          opts: ['展期風險（Extension Risk）— 存續期間意外拉長', '收縮風險（Contraction Risk）— 存續期間意外縮短'],
+          answer: 0,
+          exp: '完全正確！沒人會把 3% 房貸轉去借 7%，還款速度暴跌，MBS 存續期間越拉越長（Extension Risk）。'
+        },
+        enRef: 'Fabozzi, Ch. 10 — Mortgage-Backed Securities: Contraction vs. Extension Risk',
+        enText: 'Because homeowners hold the option to prepay their mortgages without penalty, MBS investors face two-sided prepayment risk. When interest rates fall, refinancing accelerates, shortening the security’s average life and forcing investors to reinvest returned principal at lower yields—known as contraction risk. Conversely, when rates rise, prepayments slow down, lengthening the average life just when investors wish to reinvest at higher yields—known as extension risk.',
+        glossary: [
+          ['Prepayment Risk', '提前還款風險（房貸戶行使無違約金轉貸權的風險）'],
+          ['Contraction Risk', '收縮風險（利率跌 → 加速提前還款 → 期限縮短＋低利再投資）'],
+          ['Extension Risk', '展期風險（利率升 → 還款減速 → 期限拉長＋錯失高利）']
+        ]
+      },
+      {
+        id: 'c6-2', chapter: 'ch6', type: '觀念題', difficulty: '進階',
+        stem: '比較「零波動率利差（Z-Spread）」與「選擇權調整利差（Option-Adjusted Spread, OAS）」時，對於一支「可贖回債券（Callable Bond）」，兩者的關係為何？',
+        terms: ['Z-Spread', 'Option-Adjusted Spread (OAS)', 'Option Cost'],
+        options: [
+          'OAS = Z-Spread − 選擇權成本（Option Cost），因此可贖回債券的 OAS 會「小於」Z-Spread',
+          'OAS = Z-Spread ＋ 選擇權成本（Option Cost），因此可贖回債券的 OAS 會「大於」Z-Spread',
+          '對於可贖回債券，OAS 永遠等於 Z-Spread',
+          '當利率波動率（Volatility）上升時，可贖回債券的 OAS 會大幅上升（假設價格不變）'
+        ],
+        answer: 0,
+        optionExp: [
+          '正確！Z-Spread 包含了「信用／流動性補償」以及「你送給發行人 Call Option 的補償」。OAS 就是要把「選擇權成本」扣除，只留下純粹的信用與流動性利差，所以對 Callable Bond 而言 OAS < Z-Spread！',
+          '錯誤。這是「可賣回債券（Putable Bond）」的情況（因為選擇權對投資人有利，Option Cost 為負，扣除負值使 OAS > Z-Spread）。',
+          '錯誤。只有無選擇權債券（Option-free Bond）的選擇權成本為 0，才會 OAS = Z-Spread。',
+          '錯誤。若價格不變（Z-Spread 不變），波動率上升會讓發行人手上的 Call Option 更值錢（Option Cost 上升），因此 OAS = Z-Spread − Option Cost 反而會「下降」。'
+        ],
+        deepDive: '把 Z-Spread 想成「總薪水」，裡面混了兩筆錢：純底薪（OAS，信用與流動性補償）＋ 加班費（Option Cost，補償你賣 Call 給發行人）。想比較兩份工作的純底薪誰高，就要把加班費扣掉：OAS = Z-Spread − Option Cost！',
+        realWorld: '華爾街買方基金比較「一般公司債、Callable 公司債、Agency MBS」哪個最便宜時，唯一能放在同一個天平上比的就是 OAS（越小代表越貴、越大代表越便宜）。',
+        miniDrill: {
+          q: '【馬上驗收】對於一支「可賣回債券（Putable Bond，選擇權對投資人有利）」，它的 OAS 與 Z-Spread 誰比較大？',
+          opts: ['OAS > Z-Spread（因為選擇權成本為負，扣負＝加正）', 'OAS < Z-Spread'],
+          answer: 0,
+          exp: '答對！投資人拿了好處所以接受較低的 Z-Spread，把這個好處還原加回去，純信用利差（OAS）就會大於 Z-Spread！'
+        },
+        enRef: 'Fabozzi, Ch. 15 — Valuation of Bonds with Embedded Options: OAS vs. Z-Spread',
+        enText: 'The Z-spread is the constant spread added to every Treasury spot rate such that the present value of cash flows equals the bond’s market price, assuming zero interest rate volatility. Because it fails to isolate the embedded option, the Z-spread overstates the true credit compensation of a callable bond. The Option-Adjusted Spread (OAS) removes the option cost (OAS = Z-spread − Option Cost), enabling apples-to-apples relative value comparison across bonds with different embedded options.',
+        glossary: [
+          ['Z-Spread (Zero-Volatility Spread)', '零波動率利差（加在整個即期曲線上的固定利差，未扣選擇權）'],
+          ['OAS (Option-Adjusted Spread)', '選擇權調整利差（扣除內含選擇權價值後的純信用/流動性利差）'],
+          ['Option Cost', '選擇權成本（Z-Spread − OAS，對 Callable 為正、對 Putable 為負）']
+        ]
+      },
+      {
+        id: 'c6-3', chapter: 'ch6', type: '觀念題', difficulty: '中階',
+        stem: '壽險公司有一筆 7 年後必須支付的確定負債（Single Liability），想透過「單一負債免疫策略（Immunization）」鎖定報酬、抵禦利率平行變動。它應該如何建構債券投資組合？',
+        terms: ['Immunization', 'Macaulay Duration', 'Investment Horizon'],
+        options: [
+          '挑選剩餘到期日剛好都是 7 年的高票息公司債即可',
+          '讓投資組合的初始現值 ≥ 負債現值，並使投資組合的「存續期間（Macaulay Duration）」等於負債期限（7 年）',
+          '全部買進 30 年期美國公債以追求最高凸性',
+          '全部買進 3 個月國庫券並每季滾動，完全避免價格波動'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。7 年期高票息債券的 Macaulay Duration 會小於 7 年（例如約 5.5 年），利率下跌時再投資損失會大於債價利得，無法完全免疫！',
+          '正確！免疫策略的核心原理是讓「價格風險」與「再投資風險」精準互相抵銷：當 Portfolio Duration = Investment Horizon（7 年）時，利率上升的價損剛好被提高的再投資收益彌補，反之亦然。',
+          '錯誤。Duration 遠大於 7 年時，若利率上升，債券價格暴跌會導致 7 年後資產不足以支付負債。',
+          '錯誤。Duration 遠小於 7 年時，暴露在巨大的再投資風險下；若未來利率大跌，滾動收益將遠低於目標。'
+        ],
+        deepDive: '記得 Ch. 1 學過的翹翹板嗎？「價格風險」與「再投資風險」方向相反！免疫策略就是把翹翹板的支點精準放在「Macaulay Duration = 投資期限」的那一點：利率漲，債價跌但利息滾更快，一正一負剛好打平！',
+        realWorld: '壽險公司與確定給付退休金（DB Pension）的核心資產負債管理（ALM）就是靠 Duration Matching 與定期 Rebalancing 來確保幾十年後付得出保單與退休金。',
+        miniDrill: {
+          q: '【馬上驗收】若負債在 7 年後到期，但你買了一籃子「Macaulay Duration = 12 年」的債券，當市場利率突然大漲時會發生什麼事？',
+          opts: ['價格風險大於再投資利得，第 7 年底資產會「不足以」支付負債', '完全免疫，不會有影響'],
+          answer: 0,
+          exp: '正確！Duration > 負債期限代表價格風險佔上風，升息時債價跌太兇，再投資收益補不回來！'
+        },
+        enRef: 'Fabozzi, Ch. 20 — Bond Portfolio Immunization',
+        enText: 'Classical single-liability immunization protects a portfolio against parallel shifts in the yield curve by balancing price risk against reinvestment risk. To immunize a known future obligation, a manager must ensure that the portfolio’s initial market value equals or exceeds the present value of the liability and that the portfolio’s Macaulay duration matches the investment horizon. Because duration drifts as time passes and yields change, periodic rebalancing is required.',
+        glossary: [
+          ['Immunization', '免疫策略（使價格風險與再投資風險相抵，鎖定目標報酬）'],
+          ['Investment Horizon', '投資期限（負債到期需支付的時間點）'],
+          ['Rebalancing', '再平衡（隨時間與利率變動定期微調組合以維持 Duration 匹配）']
+        ]
+      },
+      {
+        id: 'c6-4', chapter: 'ch6', type: '觀念題', difficulty: '進階',
+        stem: '兩個債券投資組合具有「完全相同的存續期間（Duration = 7 年）」：「子彈組合（Bullet）」全數投資 7 年期債券；「槓鈴組合（Barbell）」同時配置 2 年期與 15 年期債券。如果預期殖利率曲線將「趨平（Flattening：短率升、長率跌）」，哪一個組合表現通常會勝出？',
+        terms: ['Bullet Portfolio', 'Barbell Portfolio', 'Yield Curve Flattening'],
+        options: [
+          '子彈組合（Bullet）通常會大幅勝出',
+          '槓鈴組合（Barbell）通常會勝出，因為它持有長端部位受惠於長率下跌，且擁有較高的凸性（Convexity）',
+          '兩者表現必定完全一樣，因為它們的 Duration 都是 7 年',
+          '無法透過殖利率曲線形狀變化來比較兩者'
+        ],
+        answer: 1,
+        optionExp: [
+          '錯誤。Bullet 組合在殖利率曲線「變陡（Steepening）」或中期利率獨跌時表現較佳，但在 Flattening 時反而落後。',
+          '正確！當曲線趨平（短升長跌），Barbell 雖然短端小虧（短債 Duration 低、跌很少），但長端債券（高 Duration）因長率下跌而大賺！此外，現金流分散在兩端的 Barbell 凸性高於 Bullet，在大波動時也更有優勢。',
+          '錯誤。Duration 只對「平行移動」有效；當曲線發生扭轉（Twist / Non-parallel shift）時，相同 Duration 的 Bullet 與 Barbell 報酬會截然不同！',
+          '錯誤。分析非平行移動下 Bullet vs. Barbell 的表現，正是 Fabozzi 主動債券組合管理的核心戰術。'
+        ],
+        deepDive: '想像槓鈴兩頭重量不對稱：2 年期短債就算升息也跌不了多少（槓桿小），但 15 年期長債只要長率一跌就暴漲（槓桿超大）！所以「趨平（Flattening）買槓鈴（Barbell），變陡（Steepening）買子彈（Bullet）」。',
+        realWorld: '在聯準會升息尾聲（短率被央行拉高、但長率開始反應經濟放緩而下跌，曲線大幅趨平），主動型債券基金經理常會把 Bullet 換倉成 Barbell。',
+        miniDrill: {
+          q: '【馬上驗收】在相同的 Duration 下，Bullet（集中 7 年）與 Barbell（分散 2 年＋15 年）誰的凸性（Convexity）比較高？',
+          opts: ['Barbell 凸性較高（因為現金流分散度高，平方加權更大）', 'Bullet 凸性較高'],
+          answer: 0,
+          exp: '沒錯！Convexity 與現金流時間的「分散程度（Dispersion）」成正比，所以 Barbell 的凸性永遠高於同 Duration 的 Bullet！'
+        },
+        enRef: 'Fabozzi, Ch. 19 — Yield Curve Strategies: Bullet vs. Barbell',
+        enText: 'While a duration-matched bullet portfolio (concentrated at an intermediate maturity) and a barbell portfolio (split between short and long maturities) respond similarly to small parallel yield shifts, their returns diverge sharply under non-parallel shifts. In a yield curve flattening (short rates rise relative to long rates), the barbell typically outperforms because the large capital gain on its long-duration wing more than offsets the modest loss on its short-duration wing—and the barbell also carries higher convexity.',
+        glossary: [
+          ['Bullet Strategy', '子彈策略（債券期限集中於單一中期點）'],
+          ['Barbell Strategy', '槓鈴策略（債券期限分散於極短端與極長端）'],
+          ['Yield Curve Flattening', '殖利率曲線趨平（長短利差縮小）'],
+          ['Yield Curve Steepening', '殖利率曲線變陡（長短利差擴大）']
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. ENDLESS DYNAMIC CALCULATION GENERATOR (6 Templates)
+    // =========================================================================
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffleWithAnswer(items, correctIndex) {
+      const tagged = items.map((item, idx) => ({ ...item, isCorrect: idx === correctIndex }));
+      for (let i = tagged.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+      }
+      return {
+        options: tagged.map(t => t.text),
+        optionExp: tagged.map(t => t.exp),
+        answer: tagged.findIndex(t => t.isCorrect)
+      };
+    }
+
+    const GEN_CHAPTERS = ['ch2', 'ch3', 'ch4', 'ch4', 'ch5', 'ch6'];
+    const GENERATORS = [
+      function genZeroCoupon() {
+        const n = pick([4, 5, 6, 8, 10, 12]);
+        const ytm = pick([4, 5, 6, 7, 8]);
+        const rSemi = (ytm / 100) / 2;
+        const periods = n * 2;
+        const price = 1000 / Math.pow(1 + rSemi, periods);
+        const wrongAnnual = 1000 / Math.pow(1 + ytm / 100, n);
+        const wrongSimple = 1000 / (1 + (ytm / 100) * n);
+        const wrongHalfN = 1000 / Math.pow(1 + rSemi, n);
+        const packed = shuffleWithAnswer([
+          { text: `$${price.toFixed(2)}`, exp: `正確！依美債半年複利慣例：期數 = ${n} × 2 = ${periods} 期，每期利率 = ${ytm}% ÷ 2 = ${(ytm/2).toFixed(1)}%。價格 = 1000 ÷ (1 + ${rSemi.toFixed(3)})^${periods} = $${price.toFixed(2)}。` },
+          { text: `$${wrongAnnual.toFixed(2)}`, exp: `錯誤。這是用「年度複利」1000 ÷ (1 + ${ytm}%)^${n} 算出的結果，忽略了半年複利慣例。` },
+          { text: `$${wrongSimple.toFixed(2)}`, exp: `錯誤。這是用「單利」1000 ÷ (1 + ${ytm}% × ${n}) 計算的結果，債券定價必須使用複利折現。` },
+          { text: `$${wrongHalfN.toFixed(2)}`, exp: `錯誤。你把利率除以 2 了，但忘記把年數 ${n} 乘以 2 變成 ${periods} 期！` }
+        ], 0);
+        return {
+          id: 'dyn-zero-' + Date.now() + Math.random(), genIndex: 0, chapter: 'ch2', type: '動態計算題', difficulty: '基礎',
+          formula: 'P = Par / (1 + y/2)^(2n)',
+          stem: `【隨機計算】一支面額 $1,000、剩餘到期日 ${n} 年的「零息債券（Zero-Coupon Bond）」，若市場要求殖利率（BEY）為 ${ytm}%（採美債半年複利慣例），其合理價格最接近多少？`,
+          terms: ['Zero-Coupon Bond', 'Semiannual Compounding', 'Present Value'], ...packed,
+          deepDive: `計算零息債最常犯的兩個錯：①忘記把年利率除以 2（${ytm}% → ${(ytm/2).toFixed(1)}%）；②忘記把年數乘以 2（${n} 年 → ${periods} 期）。口訣：「利率切一半，期數變兩倍」！`,
+          realWorld: '美債市場中就算零息債（STRIPS）沒有半年付息，為了能和半年付息公債直接比較殖利率，仍統一採半年複利定價。',
+          miniDrill: { q: '【馬上驗收】若改為計算 10 年期、YTM = 6% 的美債零息債（半年複利），分母應該是？', opts: ['(1 + 0.03)^20', '(1 + 0.06)^10'], answer: 0, exp: '答對！利率切一半（6%→3%）、期數變兩倍（10年→20期），分母就是 (1.03)^20。' },
+          enRef: 'Fabozzi, Ch. 2 — Pricing a Zero-Coupon Bond',
+          enText: 'A zero-coupon bond makes no periodic coupon payments; the investor receives only the par value at maturity. Under the U.S. bond market semiannual compounding convention, its price is simply the present value of par discounted over 2n semiannual periods at half the stated annual yield: P = M / (1 + y/2)^(2n).',
+          glossary: [['Zero-Coupon Bond', '零息債券（僅到期償還面額，無中途票息）'], ['Semiannual Compounding', '半年複利（年利率 ÷ 2，年數 × 2）']]
+        };
+      },
+      function genCurrentYield() {
+        const coupon = pick([4, 5, 6, 7, 8, 9]);
+        const price = pick([85, 88, 92, 95, 104, 108, 112, 115]);
+        const cy = (coupon / price) * 100;
+        const wrongDiff = coupon + (100 - price) / 10;
+        const isDisc = price < 100;
+        const packed = shuffleWithAnswer([
+          { text: `${cy.toFixed(2)}%`, exp: `正確！當期收益率（Current Yield）= 年票息 ÷ 目前市價 = ${coupon} ÷ ${price} = ${cy.toFixed(2)}%。` },
+          { text: `${coupon.toFixed(2)}%`, exp: `錯誤。${coupon}.00% 是票面利率（年票息 ÷ 面額 100），沒有除以市價 ${price}。` },
+          { text: `${Math.max(0.5, wrongDiff).toFixed(2)}%`, exp: `錯誤。這是近似 YTM 的估算，題目問的是「當期收益率（Current Yield）」。` },
+          { text: `${(cy * 0.5).toFixed(2)}%`, exp: `錯誤。當期收益率用的是「全年」票息（${coupon}），不是半年票息。` }
+        ], 0);
+        return {
+          id: 'dyn-cy-' + Date.now() + Math.random(), genIndex: 1, chapter: 'ch3', type: '動態計算題', difficulty: '基礎',
+          formula: 'Current Yield = Annual Coupon / Market Price',
+          stem: `【隨機計算】一支面額 100 元、票面利率 ${coupon}% 的公司債，目前市場交易價格為 ${price} 元。請問它的「當期收益率（Current Yield）」為何？`,
+          terms: ['Current Yield', 'Coupon Rate', isDisc ? 'Discount Bond' : 'Premium Bond'], ...packed,
+          deepDive: 'Current Yield 就像股票的「現金殖利率（股利 ÷ 股價）」：只問你「花這筆市價買進，一年能領到幾 % 現金利息？」，完全不管到期價差！',
+          realWorld: '注重每年現金流的退休族群常看 Current Yield，但專業投資人一定會同時核對 YTM，避免買到高息溢價債而忽略到期本金攤銷。',
+          miniDrill: { q: '【馬上驗收】若一支票面利率 6% 的債券市價漲到 120 元，它的 Current Yield 是多少？', opts: ['5.00%（6 ÷ 120）', '6.00%（6 ÷ 100）'], answer: 0, exp: '正確！年票息 6 元 ÷ 目前市價 120 元 = 5.00%。' },
+          enRef: 'Fabozzi, Ch. 3 — Current Yield',
+          enText: 'Current yield measures the annual coupon income relative to the bond’s current market price: Current Yield = Annual Dollar Coupon / Price. While simple to compute, it ignores the time value of money and any capital gain or loss realized when the bond matures at par.',
+          glossary: [['Current Yield', '當期收益率（年票息 ÷ 目前市價）'], ['Annual Dollar Coupon', '每年領取的美元票息金額']]
+        };
+      },
+      function genModDuration() {
+        const dur = pick([4.2, 5.5, 6.4, 7.5, 8.2, 9.5, 11.0]);
+        const bp = pick([25, 40, 50, 75, 100, 120]);
+        const isUp = Math.random() > 0.5;
+        const dyPct = bp / 100;
+        const changePct = (isUp ? -1 : 1) * dur * dyPct;
+        const absPct = Math.abs(changePct);
+        const packed = shuffleWithAnswer([
+          { text: `${changePct > 0 ? '上漲' : '下跌'}約 ${absPct.toFixed(2)}%`, exp: `正確！%ΔP ≈ −ModDur × Δy = −${dur} × (${isUp ? '+' : '−'}${dyPct.toFixed(2)}%) = ${changePct > 0 ? '+' : '−'}${absPct.toFixed(2)}%。` },
+          { text: `${changePct > 0 ? '下跌' : '上漲'}約 ${absPct.toFixed(2)}%`, exp: `錯誤。方向搞反了！債券價格與殖利率呈反向變動。` },
+          { text: `${changePct > 0 ? '上漲' : '下跌'}約 ${(absPct * 0.1).toFixed(2)}%`, exp: `錯誤。基點換算少了一個位數！100 bps = 1%，${bp} bps = ${dyPct.toFixed(2)}%。` },
+          { text: `${changePct > 0 ? '上漲' : '下跌'}約 ${(dur / dyPct).toFixed(2)}%`, exp: `錯誤。存續期間應該「乘以」殖利率變動量，不是「除以」。` }
+        ], 0);
+        return {
+          id: 'dyn-dur-' + Date.now() + Math.random(), genIndex: 2, chapter: 'ch4', type: '動態計算題', difficulty: '基礎',
+          formula: '%ΔP ≈ −ModDur × Δy',
+          stem: `【隨機計算】某債券的修正存續期間（Modified Duration）為 ${dur}。若市場殖利率平行「${isUp ? '上升' : '下降'} ${bp} 個基點（bps）」，僅以 Duration 估算，債券價格大約會變動多少？`,
+          terms: ['Modified Duration', 'Basis Points (bps)', 'Linear Approximation'], ...packed,
+          deepDive: `兩步驟防呆：①先定方向：利率${isUp ? '升 → 價格跌' : '降 → 價格漲'}；②再把 bps 換成百分比（除以 100）：${bp} bps = ${dyPct.toFixed(2)}%，直接乘以 ModDur (${dur}) = ${absPct.toFixed(2)}%！`,
+          realWorld: '這是債券交易員每天心算最快的一條公式：看到美債殖利率跳 10 bps（0.1%），乘上部位 Duration 立刻知道今天盈虧幾個 %。',
+          miniDrill: { q: '【馬上驗收】若 ModDur = 5，殖利率「下降 20 bps（0.20%）」，債券價格大約變動？', opts: ['上漲約 1.00%', '下跌約 1.00%'], answer: 0, exp: '正確！5 × 0.20% = 1.00%，利率下降故價格「上漲」1.00%。' },
+          enRef: 'Fabozzi, Ch. 4 — Approximating Percentage Price Change Using Duration',
+          enText: 'Modified duration provides a rapid first-order estimate of a bond’s percentage price change for a small parallel shift in yield: %ΔP ≈ −Modified Duration × Δy. Remember that 100 basis points equal 1% (0.01), and the negative sign reflects the inverse relationship between bond prices and yields.',
+          glossary: [['Modified Duration', '修正存續期間'], ['100 bps', '100 個基點 = 1.00% = 0.01']]
+        };
+      },
+      function genDurConv() {
+        const dur = pick([6.0, 7.5, 8.0, 9.0, 10.0]);
+        const conv = pick([60, 80, 100, 120, 150]);
+        const bp = pick([100, 150, 200]);
+        const isUp = Math.random() > 0.5;
+        const dy = (isUp ? 1 : -1) * (bp / 10000);
+        const durPart = -dur * dy * 100;
+        const convPart = 0.5 * conv * dy * dy * 100;
+        const total = durPart + convPart;
+        const fmt = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}%`;
+        const packed = shuffleWithAnswer([
+          { text: fmt(total), exp: `正確！Duration = ${fmt(durPart)}；Convexity = +½ × ${conv} × (${(bp/10000).toFixed(4)})² = +${convPart.toFixed(2)}%。相加 = ${fmt(total)}。` },
+          { text: fmt(durPart), exp: `錯誤。漏掉了大幅利率變動（${bp} bps）下的凸性調整項 +${convPart.toFixed(2)}%。` },
+          { text: fmt(durPart - convPart), exp: `錯誤。凸性調整項對正凸性債永遠是「＋號」，不是減號。` },
+          { text: fmt(durPart + conv * dy * dy * 100), exp: `錯誤。泰勒展開式的二階項前面有係數 ½，你忘記乘以 0.5 了！` }
+        ], 0);
+        return {
+          id: 'dyn-conv-' + Date.now() + Math.random(), genIndex: 3, chapter: 'ch4', type: '動態計算題', difficulty: '中階',
+          formula: '%ΔP ≈ −ModDur·Δy + ½·Convexity·(Δy)²',
+          stem: `【隨機計算】一支無選擇權債券的修正存續期間為 ${dur}，凸性（Convexity，已按年化標準縮放）為 ${conv}。若殖利率一口氣「${isUp ? '上升' : '下降'} ${bp} bps」，同時計入 Duration 與 Convexity，價格變動百分比約為？`,
+          terms: ['Modified Duration', 'Convexity Adjustment', 'Taylor Expansion'], ...packed,
+          deepDive: '這題最容易漏掉兩個細節：① Δy 要用小數（100 bps = 0.01，平方後是 0.0001）；② 前面要乘 ½ 且對正凸性永遠是「＋號」（升息幫你少跌一點，降息幫你多漲一點）。',
+          realWorld: '在 CFA 考試與機構風控報告中，只要殖利率衝擊超過 50~100 bps，就必須用這條二階公式，否則誤差會非常顯著。',
+          miniDrill: { q: '【馬上驗收】若一支正凸性債券 Convexity = 100，利率上升 100 bps（Δy = +0.01），凸性調整項 (+½·C·Δy²) 會讓價格變動加上多少？', opts: ['+0.50%（永遠為正，減緩跌幅）', '−0.50%（加大跌幅）'], answer: 0, exp: '答對！0.5 × 100 × (0.01)² = 0.005 = +0.50%，正凸性調整項永遠是加分！' },
+          enRef: 'Fabozzi, Ch. 4 — Combining Duration and Convexity',
+          enText: 'For large yield shifts, combining duration with convexity substantially improves price approximation: %ΔP ≈ (−Modified Duration × Δy) + (½ × Convexity × Δy²). Notice that because Δy is squared, the convexity adjustment for a positively convex bond is always positive—cushioning price declines when rates rise and amplifying price gains when rates fall.',
+          glossary: [['Convexity Adjustment', '凸性調整項：+½ × Convexity × (Δy)²'], ['Positive Convexity', '正向凸性（二階修正永遠對投資人有利）']]
+        };
+      },
+      function genForwardRate() {
+        const z1 = pick([3.0, 3.5, 4.0, 4.5, 5.0]);
+        const diff = pick([0.5, 0.8, 1.0, 1.2, -0.5]);
+        const z2 = Number((z1 + diff).toFixed(1));
+        const f11 = (Math.pow(1 + z2 / 100, 2) / (1 + z1 / 100) - 1) * 100;
+        const packed = shuffleWithAnswer([
+          { text: `${f11.toFixed(2)}%`, exp: `正確！(1 + z₂)² = (1 + z₁)(1 + f₁,₁) → f₁,₁ = ${f11.toFixed(2)}%（心算近似：2×z₂ − z₁ = ${(2*z2 - z1).toFixed(1)}%）。` },
+          { text: `${((z1 + z2) / 2).toFixed(2)}%`, exp: `錯誤。這是兩者平均，2 年期即期利率本身就是平均，遠期利率必須拉開距離。` },
+          { text: `${Math.abs(z2 - z1).toFixed(2)}%`, exp: `錯誤。這只是兩個即期利率的利差，不是第 2 年的隱含遠期利率。` },
+          { text: `${Math.max(0.2, z1 - (z2 - z1)).toFixed(2)}%`, exp: `錯誤。方向推反了！當 z₂ ${z2 > z1 ? '高於' : '低於'} z₁ 時，f₁,₁ 必須${z2 > z1 ? '更高於' : '更低於'} ${z2}%。` }
+        ], 0);
+        return {
+          id: 'dyn-fwd-' + Date.now() + Math.random(), genIndex: 4, chapter: 'ch5', type: '動態計算題', difficulty: '中階',
+          formula: '(1 + z₂)² = (1 + z₁)(1 + f₁,₁)',
+          stem: `【隨機計算】假設目前市場上 1 年期即期利率（Spot Rate, z₁）為 ${z1.toFixed(1)}%，2 年期即期利率（z₂）為 ${z2.toFixed(1)}%（皆採年複利）。請問市場隱含的「1 年後的 1 年期遠期利率（f₁,₁）」最接近多少？`,
+          terms: ['Spot Rate', 'Implied Forward Rate', 'No-Arbitrage Condition'], ...packed,
+          deepDive: `超快心算法：2 年平均是 ${z2.toFixed(1)}%，代表兩年總和約 ${(2*z2).toFixed(1)}%，扣掉第 1 年的 ${z1.toFixed(1)}%，第 2 年當然大約是 ${(2*z2 - z1).toFixed(1)}%！精算再用 (1+z₂)²/(1+z₁) − 1 即可。`,
+          realWorld: '利率期貨與利率交換（IRS）定價完全建立在這條無套利等式上：直投 2 年 = 先投 1 年再鎖定第 2 年遠期利率。',
+          miniDrill: { q: '【馬上驗收】快速心算：若 1 年期即期利率 4.0%，2 年期即期利率 5.0%，則第 2 年遠期利率 f₁,₁ 最接近？', opts: ['約 6.0%（2×5% − 4%）', '約 4.5%（兩者平均）'], answer: 0, exp: '秒殺！兩年平均要 5%，第一年只有 4%，第二年必須約 6% 才拉得上去！' },
+          enRef: 'Fabozzi, Ch. 5 — Deriving Forward Rates from Spot Rates',
+          enText: 'To prevent riskless arbitrage, investing in a 2-year zero-coupon bond at spot rate z₂ must yield the same terminal wealth as investing in a 1-year zero at z₁ and locking in the 1-year forward rate f₁,₁ for the second year: (1 + z₂)² = (1 + z₁)(1 + f₁,₁). Solving for f₁,₁ yields the implied forward rate.',
+          glossary: [['z₁, z₂', '1 年期與 2 年期即期（零息）利率'], ['f₁,₁', '1 年後起息、為期 1 年的隱含遠期利率']]
+        };
+      },
+      function genOAS() {
+        const isCallable = Math.random() > 0.35;
+        const zSpread = pick([110, 130, 150, 175, 200, 220]);
+        const optVal = pick([20, 25, 35, 45, 55]);
+        const oas = isCallable ? zSpread - optVal : zSpread + optVal;
+        const wrongOpp = isCallable ? zSpread + optVal : zSpread - optVal;
+        const packed = shuffleWithAnswer([
+          { text: `${oas} bps`, exp: isCallable ? `正確！Callable Bond 的 OAS = Z-Spread − Option Cost = ${zSpread} − ${optVal} = ${oas} bps。` : `正確！Putable Bond 的 OAS = Z-Spread + Option Value = ${zSpread} + ${optVal} = ${oas} bps。` },
+          { text: `${wrongOpp} bps`, exp: isCallable ? '錯誤。Callable Bond 應扣除選擇權成本（OAS < Z-Spread）。' : '錯誤。Putable Bond 應加回選擇權價值（OAS > Z-Spread）。' },
+          { text: `${zSpread} bps`, exp: '錯誤。只有無選擇權債券才會 OAS = Z-Spread。' },
+          { text: `${isCallable ? zSpread - 2 * optVal : zSpread + 2 * optVal} bps`, exp: `錯誤。選擇權成本只需調整一次（${optVal} bps），不需乘以 2。` }
+        ], 0);
+        return {
+          id: 'dyn-oas-' + Date.now() + Math.random(), genIndex: 5, chapter: 'ch6', type: '動態計算題', difficulty: '進階',
+          formula: 'OAS = Z-Spread − Option Cost',
+          stem: `【隨機計算】一支「${isCallable ? '可贖回債券（Callable Bond）' : '可賣回債券（Putable Bond）'}」的 Z-Spread 為 ${zSpread} bps，其內含選擇權的利差價值為 ${optVal} bps。請問這支債券的選擇權調整利差（OAS）應為多少？`,
+          terms: ['OAS', 'Z-Spread', isCallable ? 'Callable Bond' : 'Putable Bond', 'Option Cost'], ...packed,
+          deepDive: '防呆口訣：「Callable 扣（OAS < Z-Spread），Putable 加（OAS > Z-Spread）」。因為 Callable 是你吃虧先多領補償，還原純信用要扣掉；Putable 是你佔便宜少領利差，還原純信用要加回來！',
+          realWorld: '當市場恐慌（波動率飆升）時，選擇權價值變大，Callable 債的 Z-Spread 與 OAS 差距會瞬間拉寬。',
+          miniDrill: { q: '【馬上驗收】若一支 Callable Bond 的 Z-Spread = 160 bps、OAS = 125 bps，代表內含 Call Option 的價值是多少？', opts: ['35 bps（160 − 125）', '285 bps（160 + 125）'], answer: 0, exp: '答對！Option Cost = Z-Spread − OAS = 160 − 125 = 35 bps。' },
+          enRef: 'Fabozzi, Ch. 15 — Option Cost, Z-Spread, and OAS',
+          enText: 'The relationship between Z-spread and OAS is given by: Option Cost = Z-Spread − OAS, or equivalently, OAS = Z-Spread − Option Cost. For a callable bond, the embedded option benefits the issuer, so option cost is positive and OAS is less than Z-spread. For a putable bond, the option benefits the investor, so option cost is negative and OAS exceeds Z-spread.',
+          glossary: [['Option Cost', '選擇權成本（Z-Spread 與 OAS 之間的差額）'], ['Relative Value', '相對價值比較（透過 OAS 跨債種比較純信用補償）']]
+        };
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE, THEME & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'fabozzi_standalone_v1';
+    let state = {
+      theme: 'dark',
+      mode: 'endless',
+      chapter: 'all',
+      totalAnswered: 0,
+      totalCorrect: 0,
+      streak: 0,
+      chapterStats: {},
+      wrongMap: {},
+      weakGenCounts: {},
+      seenCurated: [],
+      showEnTerms: true,
+      showEnPassage: true,
+      geminiApiKey: '',
+      geminiModel: 'gemini-2.5-flash',
+      tutorLang: 'cantonese'
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === 'object') state = { ...state, ...saved };
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function updateAIStatusUI() {
+      const hasKey = Boolean(state.geminiApiKey && state.geminiApiKey.trim());
+      const dot = document.getElementById('ai-status-dot');
+      const label = document.getElementById('ai-status-label');
+      const badge = document.getElementById('tutor-mode-badge');
+      if (hasKey) {
+        dot.style.backgroundColor = 'var(--success)';
+        label.textContent = '⚙️ AI 已連線（Gemini）';
+        badge.textContent = '✨ Gemini 真 AI 家教';
+      } else {
+        dot.style.backgroundColor = 'var(--muted-foreground)';
+        label.textContent = '⚙️ AI 設定（離線）';
+        badge.textContent = '💬 錯題離線家教';
+      }
+    }
+
+    function getWrongIds() { return Object.keys(state.wrongMap); }
+
+    let currentQuestion = null;
+    let answeredCurrent = false;
+    let lastSelectedIdx = null;
+    let questionNumber = 0;
+    let chatHistory = [];
+    let isAILoading = false;
+
+    // =========================================================================
+    // 5. QUESTION SELECTION ENGINE
+    // =========================================================================
+    function getFilteredCurated() {
+      return state.chapter === 'all' ? CURATED_QUESTIONS : CURATED_QUESTIONS.filter(q => q.chapter === state.chapter);
+    }
+    function getFilteredGeneratorIndices() {
+      const indices = [];
+      GEN_CHAPTERS.forEach((ch, idx) => { if (state.chapter === 'all' || ch === state.chapter) indices.push(idx); });
+      return indices;
+    }
+    function pickWeightedGenerator(indices) {
+      if (!indices.length) return pick(GENERATORS)();
+      const bag = [];
+      indices.forEach(idx => {
+        const w = 1 + Math.min(3, state.weakGenCounts[idx] || 0);
+        for (let i = 0; i < w; i++) bag.push(idx);
+      });
+      return GENERATORS[pick(bag)]();
+    }
+    function pickCuratedQuestion(pool) {
+      if (!pool.length) return null;
+      let unseen = pool.filter(q => !state.seenCurated.includes(q.id));
+      if (!unseen.length) {
+        const poolIds = new Set(pool.map(q => q.id));
+        state.seenCurated = state.seenCurated.filter(id => !poolIds.has(id));
+        unseen = pool;
+      }
+      if (unseen.length > 1 && currentQuestion) unseen = unseen.filter(q => q.id !== currentQuestion.id);
+      const chosen = pick(unseen);
+      state.seenCurated.push(chosen.id);
+      saveState();
+      return chosen;
+    }
+
+    function nextQuestion(forceSimilar = false) {
+      answeredCurrent = false;
+      lastSelectedIdx = null;
+      chatHistory = [];
+      let q = null;
+
+      if (forceSimilar && currentQuestion) {
+        if (typeof currentQuestion.genIndex === 'number') {
+          q = GENERATORS[currentQuestion.genIndex]();
+        } else {
+          const sameChCurated = CURATED_QUESTIONS.filter(item => item.chapter === currentQuestion.chapter && item.id !== currentQuestion.id);
+          const sameChGens = [];
+          GEN_CHAPTERS.forEach((ch, idx) => { if (ch === currentQuestion.chapter) sameChGens.push(idx); });
+          if (sameChGens.length && Math.random() < 0.45) q = GENERATORS[pick(sameChGens)]();
+          else if (sameChCurated.length) q = pick(sameChCurated);
+          else q = currentQuestion;
+        }
+      } else if (state.mode === 'wrong') {
+        const wrongIds = getWrongIds();
+        const wrongPool = CURATED_QUESTIONS.filter(item => wrongIds.includes(item.id) && (state.chapter === 'all' || item.chapter === state.chapter));
+        if (!wrongPool.length) { renderEmptyWrongState(); return; }
+        q = pickCuratedQuestion(wrongPool);
+      } else if (state.mode === 'calc') {
+        q = pickWeightedGenerator(getFilteredGeneratorIndices());
+      } else if (state.mode === 'curated') {
+        q = pickCuratedQuestion(getFilteredCurated());
+      } else {
+        const wrongIds = getWrongIds();
+        const wrongPool = CURATED_QUESTIONS.filter(item => wrongIds.includes(item.id) && (state.chapter === 'all' || item.chapter === state.chapter) && (!currentQuestion || item.id !== currentQuestion.id));
+        const genIndices = getFilteredGeneratorIndices();
+        const r = Math.random();
+        if (wrongPool.length > 0 && r < 0.25) q = pick(wrongPool);
+        else if (genIndices.length > 0 && r < 0.60) q = pickWeightedGenerator(genIndices);
+        else q = pickCuratedQuestion(getFilteredCurated());
+      }
+
+      currentQuestion = q;
+      questionNumber += 1;
+      renderQuestion();
+    }
+
+    // =========================================================================
+    // 6. RENDERING & VISUAL DIAGRAMS
+    // =========================================================================
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    function renderStatsAndSidebar() {
+      const wrongCount = getWrongIds().length;
+      document.getElementById('stat-total').textContent = state.totalAnswered;
+      document.getElementById('stat-acc').textContent = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) + '%' : '—';
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('wrong-badge').textContent = wrongCount;
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `mode-btn text-left px-3 py-2.5 rounded-lg border text-xs font-medium flex items-center justify-between cursor-pointer ${
+          active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] bg-transparent hover:border-[var(--primary)]'
+        }`;
+      });
+
+      const chList = document.getElementById('chapter-list');
+      chList.innerHTML = '';
+      CHAPTERS.forEach(ch => {
+        const active = state.chapter === ch.id;
+        const st = ch.id === 'all' ? { answered: state.totalAnswered, correct: state.totalCorrect } : (state.chapterStats[ch.id] || { answered: 0, correct: 0 });
+        const pct = st.answered > 0 ? Math.round((st.correct / st.answered) * 100) : 0;
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-3 py-2 rounded-lg border transition cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] hover:border-[var(--primary)]'}`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="${active ? 'font-semibold' : ''} truncate">${ch.label}</span>
+            <span class="font-mono text-[var(--muted-foreground)] shrink-0">${st.answered > 0 ? pct + '%' : '—'}</span>
+          </div>
+          <div class="mt-1.5 h-1.5 w-full rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          state.chapter = ch.id;
+          saveState();
+          renderStatsAndSidebar();
+          nextQuestion();
+          if (window.innerWidth < 1024) document.getElementById('sidebar-panel').classList.add('hidden');
+        });
+        chList.appendChild(btn);
+      });
+
+      document.getElementById('toggle-en-terms').checked = state.showEnTerms;
+      document.getElementById('toggle-en-passage').checked = state.showEnPassage;
+    }
+
+    function renderEmptyWrongState() {
+      document.getElementById('empty-state').classList.remove('hidden');
+      document.getElementById('quiz-card').classList.add('hidden');
+      document.getElementById('explanation-panel').classList.add('hidden');
+    }
+
+    function renderQuestion() {
+      if (!currentQuestion) return;
+      document.getElementById('empty-state').classList.add('hidden');
+      const card = document.getElementById('quiz-card');
+      card.classList.remove('hidden');
+      card.classList.remove('fade-in');
+      void card.offsetWidth;
+      card.classList.add('fade-in');
+
+      document.getElementById('explanation-panel').classList.add('hidden');
+      document.getElementById('wrong-deep-dive').classList.add('hidden');
+      document.getElementById('visual-diagram-card').classList.add('hidden');
+      document.getElementById('tutor-chat-card').classList.add('hidden');
+      document.getElementById('result-bar').classList.add('hidden');
+      document.getElementById('copy-box').classList.add('hidden');
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('pre-answer-help').classList.remove('hidden');
+
+      const chMeta = CHAPTERS.find(c => c.id === currentQuestion.chapter);
+      document.getElementById('q-chapter-tag').textContent = chMeta ? chMeta.short : currentQuestion.chapter;
+      document.getElementById('q-type-tag').textContent = currentQuestion.type;
+      document.getElementById('q-difficulty-tag').textContent = `難度：${currentQuestion.difficulty}`;
+      document.getElementById('q-counter').textContent = `#${questionNumber}`;
+      document.getElementById('q-stem').textContent = currentQuestion.stem;
+
+      const wrongBadge = document.getElementById('q-wrong-status');
+      const wm = state.wrongMap[currentQuestion.id];
+      if (wm) {
+        wrongBadge.classList.remove('hidden');
+        wrongBadge.style.borderColor = 'var(--warning)';
+        wrongBadge.style.color = 'var(--warning)';
+        wrongBadge.textContent = `🎯 錯題操練中（再連對 ${Math.max(1, 2 - wm.clearStreak)} 次移出）`;
+      } else {
+        wrongBadge.classList.add('hidden');
+      }
+
+      const termsEl = document.getElementById('q-en-terms');
+      termsEl.innerHTML = '';
+      if (state.showEnTerms && currentQuestion.terms) {
+        currentQuestion.terms.forEach(t => {
+          const span = document.createElement('span');
+          span.className = 'px-2 py-0.5 rounded text-xs font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]';
+          span.textContent = t;
+          termsEl.appendChild(span);
+        });
+      }
+
+      const optBox = document.getElementById('options-container');
+      optBox.innerHTML = '';
+      currentQuestion.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn w-full text-left p-3.5 rounded-xl border border-[var(--border)] bg-[var(--content)] flex items-start gap-3 cursor-pointer';
+        btn.innerHTML = `
+          <span class="opt-letter w-6 h-6 rounded-md shrink-0 flex items-center justify-center text-xs font-bold font-mono bg-[var(--secondary)] text-[var(--secondary-foreground)]">${LETTERS[idx]}</span>
+          <span class="text-sm leading-relaxed flex-1">${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(idx));
+        optBox.appendChild(btn);
+      });
+    }
+
+    function showHint() {
+      if (answeredCurrent || !currentQuestion) return;
+      const parts = [];
+      if (currentQuestion.formula) parts.push(`核心公式：${currentQuestion.formula}`);
+      if (currentQuestion.glossary && currentQuestion.glossary.length) {
+        parts.push(`關鍵線索：${currentQuestion.glossary.slice(0, 2).map(([k, v]) => `${k}（${v}）`).join('；')}`);
+      }
+      document.getElementById('hint-text').textContent = parts.join(' ｜ ') || currentQuestion.realWorld || '';
+      document.getElementById('hint-box').classList.remove('hidden');
+    }
+
+    function renderMiniDrill() {
+      const md = currentQuestion.miniDrill;
+      const box = document.getElementById('mini-drill-box');
+      if (!md) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      document.getElementById('mini-drill-q').textContent = md.q;
+      const statusEl = document.getElementById('mini-drill-status');
+      statusEl.textContent = '請點選驗收';
+      statusEl.style.color = 'var(--muted-foreground)';
+      const fb = document.getElementById('mini-drill-feedback');
+      fb.classList.add('hidden');
+
+      const optsEl = document.getElementById('mini-drill-opts');
+      optsEl.innerHTML = '';
+      md.opts.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'text-left px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs sm:text-sm cursor-pointer transition';
+        b.textContent = `${idx === 0 ? '①' : '②'} ${opt}`;
+        b.addEventListener('click', () => {
+          const ok = idx === md.answer;
+          optsEl.querySelectorAll('button').forEach((btn, i) => {
+            btn.disabled = true;
+            btn.classList.remove('cursor-pointer');
+            if (i === md.answer) btn.style.borderColor = 'var(--success)';
+            else if (i === idx && !ok) btn.style.borderColor = 'var(--error)';
+            else btn.style.opacity = '0.6';
+          });
+          statusEl.textContent = ok ? '✓ 驗收通過！' : '✕ 再看一次解析';
+          statusEl.style.color = ok ? 'var(--success)' : 'var(--error)';
+          fb.classList.remove('hidden');
+          fb.style.borderColor = ok ? 'var(--success)' : 'var(--error)';
+          fb.textContent = (ok ? '✓ ' : '✕ 差一點！') + md.exp;
+        });
+        optsEl.appendChild(b);
+      });
+    }
+
+    function getDiagramKey(q) {
+      if (!q) return null;
+      if (['c2-3', 'c4-1', 'c4-2'].includes(q.id) || q.id.startsWith('dyn-dur-') || q.id.startsWith('dyn-conv-')) return 'convexity';
+      if (['c1-2', 'c4-4', 'c6-1'].includes(q.id)) return 'negConvexity';
+      if (['c2-1', 'c2-2'].includes(q.id)) return 'pullToPar';
+      if (['c5-2', 'c5-3'].includes(q.id) || q.id.startsWith('dyn-fwd-')) return 'spotForward';
+      return null;
+    }
+
+    function renderVisualDiagram(q) {
+      const key = getDiagramKey(q);
+      const card = document.getElementById('visual-diagram-card');
+      if (!key) { card.classList.add('hidden'); return; }
+      const diagrams = {
+        convexity: {
+          title: '價格－殖利率曲線：正向凸性（Positive Convexity）vs. 存續期間切線',
+          subtitle: '漲多跌少的「微笑曲線」',
+          caption: '實線為真實債券價格（向原點凸出），虛線為 Duration 一階直線近似。無論利率向左（降息）或向右（升息），真實曲線永遠在切線上方——降息漲幅 > 升息跌幅！',
+          svg: `<svg viewBox="0 0 560 220" class="w-full h-auto max-h-56"><line x1="60" y1="190" x2="520" y2="190" stroke="var(--muted-foreground)" stroke-width="1.5"/><line x1="60" y1="190" x2="60" y2="20" stroke="var(--muted-foreground)" stroke-width="1.5"/><text x="515" y="208" fill="var(--muted-foreground)" font-size="11" text-anchor="end">殖利率 Yield (y) →</text><text x="20" y="30" fill="var(--muted-foreground)" font-size="11">價格 (P)</text><line x1="125" y1="42" x2="430" y2="184" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6,4"/><text x="380" y="182" fill="var(--warning)" font-size="11" font-weight="600">Duration 切線</text><path d="M 105 26 Q 210 135, 495 168" fill="none" stroke="var(--primary)" stroke-width="3"/><text x="410" y="148" fill="var(--primary)" font-size="11" font-weight="700">真實價格曲線（正凸性）</text><circle cx="268" cy="109" r="5" fill="var(--foreground)"/><line x1="268" y1="109" x2="268" y2="190" stroke="var(--border)" stroke-dasharray="3,3"/><text x="268" y="206" fill="var(--foreground)" font-size="11" text-anchor="middle">初始 y₀</text><line x1="155" y1="190" x2="155" y2="56" stroke="var(--success)" stroke-width="1.5" stroke-dasharray="3,3"/><circle cx="155" cy="56" r="4.5" fill="var(--success)"/><text x="155" y="206" fill="var(--success)" font-size="11" text-anchor="middle">降息</text><text x="163" y="48" fill="var(--success)" font-size="11" font-weight="700">真實漲幅更大 ↑</text><line x1="380" y1="190" x2="380" y2="149" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="3,3"/><circle cx="380" cy="149" r="4.5" fill="var(--error)"/><text x="380" y="206" fill="var(--error)" font-size="11" text-anchor="middle">升息</text><text x="388" y="135" fill="var(--error)" font-size="11" font-weight="700">真實跌幅較小</text></svg>`
+        },
+        negConvexity: {
+          title: '可贖回債券（Callable Bond）的價格壓縮與負凸性',
+          subtitle: '利率降到門檻以下時，債價被贖回價「封頂」',
+          caption: '當利率大幅下跌（左邊）低於票面利率，發行人極可能提前買回，導致實線被「贖回價天花板（Call Price）」壓平，形成漲有限、跌無底的負凸性！',
+          svg: `<svg viewBox="0 0 560 220" class="w-full h-auto max-h-56"><line x1="60" y1="190" x2="520" y2="190" stroke="var(--muted-foreground)" stroke-width="1.5"/><line x1="60" y1="190" x2="60" y2="20" stroke="var(--muted-foreground)" stroke-width="1.5"/><text x="515" y="208" fill="var(--muted-foreground)" font-size="11" text-anchor="end">殖利率 Yield (y) →</text><text x="20" y="30" fill="var(--muted-foreground)" font-size="11">價格 (P)</text><line x1="60" y1="74" x2="500" y2="74" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="5,4"/><text x="68" y="66" fill="var(--error)" font-size="11" font-weight="700">贖回價天花板（Call Price ≈ 100）</text><path d="M 110 24 Q 210 125, 495 170" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-dasharray="5,4"/><text x="122" y="36" fill="var(--muted-foreground)" font-size="11">不可贖回債</text><path d="M 100 79 C 190 79, 250 85, 315 128 Q 395 162, 495 172" fill="none" stroke="var(--primary)" stroke-width="3"/><text x="115" y="102" fill="var(--primary)" font-size="11" font-weight="700">可贖回債：價格壓縮（負凸性）</text></svg>`
+        },
+        pullToPar: {
+          title: '到期收斂效應（Pull-to-Par Effect）',
+          subtitle: '隨時間流逝價格自然向面額 100 靠攏',
+          caption: '無論一開始是溢價還是折價，因為到期日固定償還面額 100，時間會像磁鐵一樣把價格平緩拉回 100。',
+          svg: `<svg viewBox="0 0 560 210" class="w-full h-auto max-h-52"><line x1="60" y1="185" x2="510" y2="185" stroke="var(--muted-foreground)" stroke-width="1.5"/><line x1="60" y1="185" x2="60" y2="20" stroke="var(--muted-foreground)" stroke-width="1.5"/><text x="510" y="202" fill="var(--muted-foreground)" font-size="11" text-anchor="end">時間推進 → 到期日</text><line x1="60" y1="102" x2="495" y2="102" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="5,4"/><text x="34" y="106" fill="var(--foreground)" font-size="11" font-weight="700">100</text><path d="M 75 35 Q 290 46, 495 102" fill="none" stroke="var(--warning)" stroke-width="2.8"/><text x="90" y="34" fill="var(--warning)" font-size="11" font-weight="700">溢價債向下收斂</text><path d="M 75 168 Q 290 158, 495 102" fill="none" stroke="var(--success)" stroke-width="2.8"/><text x="90" y="176" fill="var(--success)" font-size="11" font-weight="700">折價債向上收斂</text><circle cx="495" cy="102" r="5" fill="var(--primary)"/></svg>`
+        },
+        spotForward: {
+          title: '向上傾斜曲線：即期利率（Spot）vs. 隱含遠期利率（Forward）',
+          subtitle: '平均值往上走時，邊際值必在上方',
+          caption: '想讓累計平均分（Spot Rate）一路往上拉高，每一年的單科新成績（Forward Rate）必定要高於目前的平均分！',
+          svg: `<svg viewBox="0 0 560 210" class="w-full h-auto max-h-52"><line x1="60" y1="185" x2="510" y2="185" stroke="var(--muted-foreground)" stroke-width="1.5"/><line x1="60" y1="185" x2="60" y2="20" stroke="var(--muted-foreground)" stroke-width="1.5"/><text x="510" y="202" fill="var(--muted-foreground)" font-size="11" text-anchor="end">到期期限 →</text><path d="M 80 150 Q 240 65, 485 45" fill="none" stroke="var(--warning)" stroke-width="2.8" stroke-dasharray="6,4"/><text x="300" y="44" fill="var(--warning)" font-size="11" font-weight="700">遠期曲線 Forward（邊際值，在上方）</text><path d="M 80 150 Q 250 105, 485 88" fill="none" stroke="var(--primary)" stroke-width="3"/><text x="315" y="114" fill="var(--primary)" font-size="11" font-weight="700">即期曲線 Spot（平均值）</text><circle cx="80" cy="150" r="4.5" fill="var(--foreground)"/></svg>`
+        }
+      };
+      const d = diagrams[key];
+      document.getElementById('diagram-title').textContent = d.title;
+      document.getElementById('diagram-subtitle').textContent = d.subtitle;
+      document.getElementById('diagram-svg-wrap').innerHTML = d.svg;
+      document.getElementById('diagram-caption').textContent = d.caption;
+      card.classList.remove('hidden');
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (answeredCurrent || !currentQuestion) return;
+      answeredCurrent = true;
+      lastSelectedIdx = selectedIdx;
+      document.getElementById('pre-answer-help').classList.add('hidden');
+      document.getElementById('hint-box').classList.add('hidden');
+
+      const isDontKnow = selectedIdx === -1;
+      const isCorrect = !isDontKnow && selectedIdx === currentQuestion.answer;
+      const isDyn = currentQuestion.id.startsWith('dyn-');
+
+      state.totalAnswered += 1;
+      let clearedMsg = '';
+      if (isCorrect) {
+        state.totalCorrect += 1;
+        state.streak += 1;
+        if (!isDyn && state.wrongMap[currentQuestion.id]) {
+          state.wrongMap[currentQuestion.id].clearStreak += 1;
+          if (state.wrongMap[currentQuestion.id].clearStreak >= 2) {
+            delete state.wrongMap[currentQuestion.id];
+            clearedMsg = '（已連對 2 次，移出錯題本！🎉）';
+          } else clearedMsg = '（再答對 1 次即可移出錯題本）';
+        }
+        if (isDyn && typeof currentQuestion.genIndex === 'number' && state.weakGenCounts[currentQuestion.genIndex] > 0) {
+          state.weakGenCounts[currentQuestion.genIndex] -= 1;
+        }
+      } else {
+        state.streak = 0;
+        if (!isDyn) {
+          const prev = state.wrongMap[currentQuestion.id] || { wrongCount: 0, clearStreak: 0 };
+          state.wrongMap[currentQuestion.id] = { wrongCount: prev.wrongCount + 1, clearStreak: 0 };
+        } else if (typeof currentQuestion.genIndex === 'number') {
+          state.weakGenCounts[currentQuestion.genIndex] = (state.weakGenCounts[currentQuestion.genIndex] || 0) + 1;
+        }
+      }
+
+      const ch = currentQuestion.chapter;
+      if (!state.chapterStats[ch]) state.chapterStats[ch] = { answered: 0, correct: 0 };
+      state.chapterStats[ch].answered += 1;
+      if (isCorrect) state.chapterStats[ch].correct += 1;
+
+      saveState();
+      renderStatsAndSidebar();
+
+      document.querySelectorAll('#options-container button').forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer');
+        const badge = btn.querySelector('.opt-letter');
+        if (idx === currentQuestion.answer) {
+          btn.style.borderColor = 'var(--success)';
+          badge.style.backgroundColor = 'var(--success)';
+          badge.style.color = 'var(--primary-foreground)';
+          badge.textContent = '✓';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.style.borderColor = 'var(--error)';
+          badge.style.backgroundColor = 'var(--error)';
+          badge.style.color = 'var(--primary-foreground)';
+          badge.textContent = '✕';
+        } else {
+          btn.style.opacity = '0.65';
+        }
+      });
+
+      const resBar = document.getElementById('result-bar');
+      const resMsg = document.getElementById('result-message');
+      const btnDrillSimilar = document.getElementById('btn-drill-similar');
+      const btnOpenTutor = document.getElementById('btn-open-tutor');
+      resBar.classList.remove('hidden');
+
+      if (isCorrect) {
+        resMsg.style.color = 'var(--success)';
+        resMsg.textContent = `✓ 答對了！正確答案是 ${LETTERS[currentQuestion.answer]}（連對 ${state.streak} 題）${clearedMsg}`;
+        btnDrillSimilar.classList.add('hidden');
+        btnOpenTutor.classList.remove('hidden');
+      } else if (isDontKnow) {
+        resMsg.style.color = 'var(--warning)';
+        resMsg.textContent = `🏳️ 無問題！正確答案是 ${LETTERS[currentQuestion.answer]}（已自動收錄錯題本，先睇下面拆解 👇）`;
+        btnDrillSimilar.classList.remove('hidden');
+        btnDrillSimilar.textContent = isDyn ? '🔁 同題型換數字再練' : '🔁 同章節再練一題';
+        btnOpenTutor.classList.add('hidden');
+      } else {
+        resMsg.style.color = 'var(--error)';
+        resMsg.textContent = `✕ 答錯了！你選了 ${LETTERS[selectedIdx]}，正確答案是 ${LETTERS[currentQuestion.answer]}`;
+        btnDrillSimilar.classList.remove('hidden');
+        btnDrillSimilar.textContent = isDyn ? '🔁 同題型換數字再練' : '🔁 同章節再練一題';
+        btnOpenTutor.classList.add('hidden');
+      }
+
+      document.getElementById('explanation-panel').classList.remove('hidden');
+      renderVisualDiagram(currentQuestion);
+
+      const ddCard = document.getElementById('wrong-deep-dive');
+      const tutorCard = document.getElementById('tutor-chat-card');
+      if (!isCorrect) {
+        ddCard.classList.remove('hidden');
+        document.getElementById('dd-intuition').textContent = currentQuestion.deepDive || '';
+        document.getElementById('dd-realworld').textContent = currentQuestion.realWorld || '';
+        renderMiniDrill();
+        tutorCard.classList.remove('hidden');
+        initTutorChat(false);
+      } else {
+        ddCard.classList.add('hidden');
+        tutorCard.classList.add('hidden');
+      }
+
+      const formulaBadge = document.getElementById('exp-formula-badge');
+      if (currentQuestion.formula) {
+        formulaBadge.textContent = currentQuestion.formula;
+        formulaBadge.classList.remove('hidden');
+      } else formulaBadge.classList.add('hidden');
+
+      const expList = document.getElementById('option-explanations');
+      expList.innerHTML = '';
+      currentQuestion.optionExp.forEach((expText, idx) => {
+        const isAns = idx === currentQuestion.answer;
+        const isUserWrong = idx === selectedIdx && !isCorrect;
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-lg border bg-[var(--content)] text-xs sm:text-sm leading-relaxed flex items-start gap-2.5';
+        row.style.borderColor = isAns ? 'var(--success)' : (isUserWrong ? 'var(--error)' : 'var(--border)');
+        const tagColor = isAns ? 'var(--success)' : (isUserWrong ? 'var(--error)' : 'var(--muted-foreground)');
+        row.innerHTML = `
+          <span class="font-mono font-bold shrink-0 px-1.5 py-0.5 rounded text-xs" style="color: ${tagColor}; border: 1px solid ${tagColor};">${LETTERS[idx]} ${isAns ? '✓' : '✕'}</span>
+          <div class="flex-1">
+            <div class="text-xs text-[var(--muted-foreground)] mb-1 font-medium">${currentQuestion.options[idx]}</div>
+            <div class="text-[var(--foreground)]">${expText}</div>
+          </div>
+        `;
+        expList.appendChild(row);
+      });
+
+      document.getElementById('en-passage-card').classList.toggle('hidden', !state.showEnPassage);
+      document.getElementById('en-ref').textContent = currentQuestion.enRef || '';
+      document.getElementById('en-text').textContent = currentQuestion.enText || '';
+      const glossEl = document.getElementById('en-glossary');
+      glossEl.innerHTML = '';
+      (currentQuestion.glossary || []).forEach(([term, desc]) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-baseline gap-1.5';
+        item.innerHTML = `<span class="font-mono font-semibold text-[var(--link)] shrink-0">${term}</span><span class="text-[var(--muted-foreground)]">— ${desc}</span>`;
+        glossEl.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 7. REAL GEMINI AI TUTOR + OFFLINE FALLBACK ENGINE
+    // =========================================================================
+    function initTutorChat(openedManually) {
+      chatHistory = [];
+      const hasKey = Boolean(state.geminiApiKey && state.geminiApiKey.trim());
+      const aiNote = hasKey
+        ? '（✨ Gemini 真 AI 已連線，你可以自由問任何深入問題！）'
+        : '（目前為離線家教模式；點上方「🔑 設定 API Key」填入免費 Gemini Key 即可開啟真 AI 自由問答）';
+
+      let welcome = '';
+      if (openedManually) {
+        welcome = `你答對了這題！對「${(currentQuestion.terms || []).join(' / ')}」還有什麼想追問？\n${aiNote}`;
+      } else if (lastSelectedIdx === -1) {
+        welcome = `真係唔識完全無問題！這題正確答案是 ${LETTERS[currentQuestion.answer]}。有哪裡想我用更白話的方式重講、或舉個例子，直接問我就得！\n${aiNote}`;
+      } else {
+        welcome = `這題你選了 ${LETTERS[lastSelectedIdx]}，正確答案是 ${LETTERS[currentQuestion.answer]}。邊度未明可以直接問我！\n${aiNote}`;
+      }
+      chatHistory.push({ role: 'tutor', text: welcome });
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('tutor-messages');
+      box.innerHTML = '';
+      chatHistory.forEach(msg => {
+        const wrap = document.createElement('div');
+        const isUser = msg.role === 'user';
+        wrap.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[92%] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+          isUser ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]'
+        }`;
+        bubble.textContent = msg.text;
+        wrap.appendChild(bubble);
+        box.appendChild(wrap);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateOfflineReply(userMsg) {
+      const q = currentQuestion;
+      const msg = userMsg.trim();
+      const lower = msg.toLowerCase();
+      if (/圖|畫|視覺|直觀|chart|graph|pic/.test(lower)) {
+        if (getDiagramKey(q)) {
+          setTimeout(() => document.getElementById('visual-diagram-card').scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+          return '有！上面已經展開咗「📊 圖解直覺」圖表（已自動捲動過去），可以對照住曲線睇！';
+        }
+      }
+      if (/我選|錯在哪|為什麼錯|為啥錯|選的/.test(msg)) {
+        if (lastSelectedIdx !== null && lastSelectedIdx >= 0 && lastSelectedIdx !== q.answer) {
+          return `你選了【${LETTERS[lastSelectedIdx]}】：${q.options[lastSelectedIdx]}\n\n❌ 錯因：${q.optionExp[lastSelectedIdx]}\n\n✅ 正確答案【${LETTERS[q.answer]}】：${q.optionExp[q.answer]}`;
+        }
+        return `正確答案是【${LETTERS[q.answer]}】：${q.optionExp[q.answer]}`;
+      }
+      if (/白話|比喻|直覺|不懂|看不懂|簡單|再講/.test(msg)) {
+        return `💡 白話直覺：\n${q.deepDive}\n\n🏦 市場實務：\n${q.realWorld}`;
+      }
+      if (/公式|怎麼算|步驟|計算|口訣|怎麼記/.test(msg)) {
+        return `${q.formula ? '📐 公式：' + q.formula + '\n\n' : ''}📝 解析：${q.optionExp[q.answer]}\n\n🧠 口訣：${q.deepDive}`;
+      }
+      if (/再出一題|考我|練習|操練/.test(msg)) {
+        setTimeout(() => nextQuestion(true), 600);
+        return '無問題！即刻幫你轉一題同觀念的新題目操練！';
+      }
+      return `先幫你抓本題重點：\n1️⃣ 核心機制：${q.deepDive}\n2️⃣ 正確答案依據：${q.optionExp[q.answer]}\n\n💡 想自由追問任何問題？點右上角「🔑 設定 API Key」填入免費 Gemini Key 即可升級成真 AI 家教！`;
+    }
+
+    async function callGeminiAPI(userText) {
+      const q = currentQuestion;
+      const langMap = {
+        cantonese: '請用親切、清晰易明的香港廣東話口語（配專業英文金融術語）回答，像一位很有耐性的私人金融家教。',
+        'zh-tw': '請用清晰簡潔的繁體中文（配英文金融術語）回答，像一位專業且有耐性的債券家教。',
+        en: 'Please answer clearly and concisely in English using Fabozzi textbook terminology.'
+      };
+      const userChoice = lastSelectedIdx === -1
+        ? '學生按了「真係唔識，直接教我」'
+        : (lastSelectedIdx !== null ? `${LETTERS[lastSelectedIdx]}. ${q.options[lastSelectedIdx]}` : '尚未作答');
+
+      const systemText = [
+        `你是 Frank J. Fabozzi《Bond Markets, Analysis, and Strategies》的專屬債券家教。`,
+        langMap[state.tutorLang] || langMap.cantonese,
+        `回答保持精簡有力（約 120–250 字，善用分點與生活比喻），不要冗長。`,
+        `--- 目前題目情境 ---`,
+        `出處：${q.enRef || q.chapter}`,
+        `題目：${q.stem}`,
+        `選項：A. ${q.options[0]} | B. ${q.options[1]} | C. ${q.options[2]} | D. ${q.options[3]}`,
+        `學生作答：${userChoice}`,
+        `正確答案：${LETTERS[q.answer]}. ${q.options[q.answer]}`,
+        `教材解析：${q.optionExp[q.answer]}`,
+        `英文原文摘要：${q.enText || ''}`
+      ].join('\n');
+
+      // Build multi-turn contents (skip initial welcome message)
+      const contents = [];
+      chatHistory.slice(1).forEach(m => {
+        contents.push({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        });
+      });
+
+      const model = state.geminiModel || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey.trim())}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemText }] },
+          contents,
+          generationConfig: { temperature: 0.6, maxOutputTokens: 600 }
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!reply) throw new Error('Empty response from Gemini');
+      return reply.trim();
+    }
+
+    async function sendTutorQuestion(text) {
+      const cleaned = text.trim();
+      if (!cleaned || !currentQuestion || isAILoading) return;
+
+      chatHistory.push({ role: 'user', text: cleaned });
+      renderChatMessages();
+
+      const hasKey = Boolean(state.geminiApiKey && state.geminiApiKey.trim());
+      if (!hasKey) {
+        chatHistory.push({ role: 'tutor', text: generateOfflineReply(cleaned) });
+        renderChatMessages();
+        return;
+      }
+
+      isAILoading = true;
+      const sendBtn = document.getElementById('btn-tutor-send');
+      sendBtn.disabled = true;
+      chatHistory.push({ role: 'tutor', text: '✨ Gemini AI 家教思考中...' });
+      renderChatMessages();
+
+      try {
+        const aiReply = await callGeminiAPI(cleaned);
+        chatHistory[chatHistory.length - 1] = { role: 'tutor', text: aiReply };
+      } catch (err) {
+        const fallback = generateOfflineReply(cleaned);
+        chatHistory[chatHistory.length - 1] = {
+          role: 'tutor',
+          text: `⚠️ Gemini 連線失敗（${err.message}），已自動切換離線回覆：\n\n${fallback}`
+        };
+      } finally {
+        isAILoading = false;
+        sendBtn.disabled = false;
+        renderChatMessages();
+      }
+    }
+
+    function copyQuestionToClipboard() {
+      if (!currentQuestion) return;
+      const lastUserQ = [...chatHistory].reverse().find(m => m.role === 'user');
+      const userPrompt = lastUserQ ? lastUserQ.text : '請用更白話的方式再幫我解釋這題。';
+      const userChoiceText = lastSelectedIdx === -1
+        ? '真係唔識（直接看解析）'
+        : (lastSelectedIdx !== null ? LETTERS[lastSelectedIdx] + '. ' + currentQuestion.options[lastSelectedIdx] : '尚未作答');
+      const payload = [
+        `【Fabozzi 錯題追問】(${currentQuestion.enRef || currentQuestion.chapter})`,
+        `題目：${currentQuestion.stem}`,
+        `我選了：${userChoiceText}`,
+        `正確答案：${LETTERS[currentQuestion.answer]}. ${currentQuestion.options[currentQuestion.answer]}`,
+        `我的問題：${userPrompt}`
+      ].join('\n');
+
+      const copyBox = document.getElementById('copy-box');
+      const textarea = document.getElementById('copy-textarea');
+      const statusEl = document.getElementById('copy-status');
+      textarea.value = payload;
+      copyBox.classList.remove('hidden');
+      textarea.focus();
+      textarea.select();
+
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch (_) {}
+      if (copied) {
+        statusEl.textContent = '✓ 已自動複製！可直接貼上使用';
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        statusEl.textContent = '文字已全選，直接按複製即可！';
+        navigator.clipboard.writeText(payload).then(() => { statusEl.textContent = '✓ 已自動複製！'; }).catch(() => {});
+      } else {
+        statusEl.textContent = '文字已全選，直接按複製即可！';
+      }
+    }
+
+    // =========================================================================
+    // 8. MODAL & EVENT LISTENERS
+    // =========================================================================
+    function openAIModal() {
+      document.getElementById('input-api-key').value = state.geminiApiKey || '';
+      document.getElementById('select-model').value = state.geminiModel || 'gemini-2.5-flash';
+      document.getElementById('select-lang').value = state.tutorLang || 'cantonese';
+      document.getElementById('ai-modal').classList.remove('hidden');
+    }
+    function closeAIModal() {
+      document.getElementById('ai-modal').classList.add('hidden');
+    }
+
+    document.getElementById('btn-ai-settings').addEventListener('click', openAIModal);
+    document.getElementById('btn-tutor-config').addEventListener('click', openAIModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeAIModal);
+    document.getElementById('ai-modal').addEventListener('click', e => { if (e.target.id === 'ai-modal') closeAIModal(); });
+
+    document.getElementById('btn-save-key').addEventListener('click', () => {
+      state.geminiApiKey = document.getElementById('input-api-key').value.trim();
+      state.geminiModel = document.getElementById('select-model').value;
+      state.tutorLang = document.getElementById('select-lang').value;
+      saveState();
+      updateAIStatusUI();
+      closeAIModal();
+    });
+
+    document.getElementById('btn-clear-key').addEventListener('click', () => {
+      state.geminiApiKey = '';
+      document.getElementById('input-api-key').value = '';
+      saveState();
+      updateAIStatusUI();
+      closeAIModal();
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+      document.getElementById('sidebar-panel').classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        saveState();
+        renderStatsAndSidebar();
+        nextQuestion();
+        if (window.innerWidth < 1024) document.getElementById('sidebar-panel').classList.add('hidden');
+      });
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => nextQuestion(false));
+    document.getElementById('btn-skip').addEventListener('click', () => nextQuestion(false));
+    document.getElementById('btn-drill-similar').addEventListener('click', () => nextQuestion(true));
+    document.getElementById('btn-show-hint').addEventListener('click', showHint);
+    document.getElementById('btn-dont-know').addEventListener('click', () => handleAnswer(-1));
+    document.getElementById('btn-open-tutor').addEventListener('click', () => {
+      const tutorCard = document.getElementById('tutor-chat-card');
+      tutorCard.classList.remove('hidden');
+      initTutorChat(true);
+      tutorCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.getElementById('btn-back-endless').addEventListener('click', () => {
+      state.mode = 'endless';
+      saveState();
+      renderStatsAndSidebar();
+      nextQuestion();
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (!confirm('確定要清空所有作答紀錄與錯題本嗎？')) return;
+      state.totalAnswered = 0; state.totalCorrect = 0; state.streak = 0;
+      state.chapterStats = {}; state.wrongMap = {}; state.weakGenCounts = {}; state.seenCurated = [];
+      saveState();
+      renderStatsAndSidebar();
+      nextQuestion();
+    });
+    document.getElementById('toggle-en-terms').addEventListener('change', e => {
+      state.showEnTerms = e.target.checked; saveState();
+      if (currentQuestion) document.getElementById('q-en-terms').classList.toggle('hidden', !state.showEnTerms);
+    });
+    document.getElementById('toggle-en-passage').addEventListener('change', e => {
+      state.showEnPassage = e.target.checked; saveState();
+      if (answeredCurrent) document.getElementById('en-passage-card').classList.toggle('hidden', !state.showEnPassage);
+    });
+    document.getElementById('tutor-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('tutor-input');
+      if (input.value.trim()) { sendTutorQuestion(input.value); input.value = ''; }
+    });
+    document.querySelectorAll('.quick-ask-btn').forEach(btn => {
+      btn.addEventListener('click', () => sendTutorQuestion(btn.dataset.ask));
+    });
+    document.getElementById('btn-copy-prompt').addEventListener('click', copyQuestionToClipboard);
+    document.getElementById('btn-close-copy').addEventListener('click', () => document.getElementById('copy-box').classList.add('hidden'));
+
+    // Progress Save / Export / Import
+    function checkStorageHealth() {
+      const badge = document.getElementById('storage-badge');
+      try {
+        const testKey = '__bond_storage_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        badge.textContent = '✓ 自動存檔中';
+        badge.style.color = 'var(--success)';
+      } catch (_) {
+        badge.textContent = '⚠️ 沙盒模式（請手動匯出）';
+        badge.style.color = 'var(--warning)';
+      }
+    }
+
+    document.getElementById('btn-export-progress').addEventListener('click', () => {
+      const payload = {
+        v: 1,
+        totalAnswered: state.totalAnswered,
+        totalCorrect: state.totalCorrect,
+        streak: state.streak,
+        chapterStats: state.chapterStats,
+        wrongMap: state.wrongMap,
+        weakGenCounts: state.weakGenCounts,
+        seenCurated: state.seenCurated
+      };
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const box = document.getElementById('sync-box');
+      const ta = document.getElementById('sync-textarea');
+      const status = document.getElementById('sync-status');
+      document.getElementById('btn-confirm-import').classList.add('hidden');
+      ta.readOnly = true;
+      ta.value = code;
+      box.classList.remove('hidden');
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      status.style.color = 'var(--success)';
+      status.textContent = ok ? '✓ 進度碼已自動複製！' : '已全選進度碼，按 Ctrl+C 複製保存';
+    });
+
+    document.getElementById('btn-import-progress').addEventListener('click', () => {
+      const box = document.getElementById('sync-box');
+      const ta = document.getElementById('sync-textarea');
+      const status = document.getElementById('sync-status');
+      ta.readOnly = false;
+      ta.value = '';
+      box.classList.remove('hidden');
+      document.getElementById('btn-confirm-import').classList.remove('hidden');
+      status.style.color = 'var(--muted-foreground)';
+      status.textContent = '貼上進度碼後按「確認還原」';
+      ta.focus();
+    });
+
+    document.getElementById('btn-confirm-import').addEventListener('click', () => {
+      const ta = document.getElementById('sync-textarea');
+      const status = document.getElementById('sync-status');
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
+        if (typeof parsed.totalAnswered !== 'number') throw new Error('格式不正確');
+        state.totalAnswered = parsed.totalAnswered || 0;
+        state.totalCorrect = parsed.totalCorrect || 0;
+        state.streak = parsed.streak || 0;
+        state.chapterStats = parsed.chapterStats || {};
+        state.wrongMap = parsed.wrongMap || {};
+        state.weakGenCounts = parsed.weakGenCounts || {};
+        state.seenCurated = parsed.seenCurated || [];
+        saveState();
+        renderStatsAndSidebar();
+        status.style.color = 'var(--success)';
+        status.textContent = `✓ 已還原進度！（已作答 ${state.totalAnswered} 題，錯題 ${getWrongIds().length} 題）`;
+      } catch (_) {
+        status.style.color = 'var(--error)';
+        status.textContent = '✕ 進度碼無效，請確認是否完整貼上';
+      }
+    });
+
+    document.getElementById('btn-close-sync').addEventListener('click', () => {
+      document.getElementById('sync-box').classList.add('hidden');
+    });
+
+    window.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      const key = e.key.toLowerCase();
+      if (!answeredCurrent) {
+        const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        if (key in map) handleAnswer(map[key]);
+        else if (key === 'h') showHint();
+      } else if (key === 'enter' || key === 'n') {
+        e.preventDefault();
+        nextQuestion(false);
+      }
+    });
+
+    // Init
+    applyTheme();
+    updateAIStatusUI();
+    checkStorageHealth();
+    renderStatsAndSidebar();
+    nextQuestion();
+  </script>
+</body>
+</html>
